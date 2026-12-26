@@ -180,7 +180,7 @@ internal class InlineAdSlot(
         }
         val widthDp = current.container.widthDp()
         // A split screen can be narrower than the ad we kept, and a banner must not be cut off.
-        if (ad?.fitsAnyWidth == false && (adSize?.getWidth() ?: 0) > widthDp) close()
+        if (ad?.fitsAnyWidth == false && (adSize?.width ?: 0) > widthDp) close()
 
         val keptSize = adSize?.takeIf { ad != null || load != null }
         val size = keptSize ?: request.size.toAdSize(current.activity, widthDp)
@@ -192,7 +192,7 @@ internal class InlineAdSlot(
             ad != null -> render()
             // A fixed size can be wider than the container. The native banner always fits.
             load == null -> {
-                val fits = (size?.getWidth() ?: 0) <= widthDp
+                val fits = (size?.width ?: 0) <= widthDp
                 tryNext(if (fits) tries else tries.filter { it.format in NATIVE_FORMATS })
             }
         }

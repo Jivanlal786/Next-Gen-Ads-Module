@@ -86,7 +86,7 @@ private class NativeInlineAd(
         val events = inlineAdEvents(
             core = core,
             ad = new,
-            info = { AdInfo(format, new.getAdUnitId(), space.sizeText, screen) },
+            info = { AdInfo(format, new.adUnitId, space.sizeText, screen) },
             onClicked = { if (ad === new) clickReload.onClicked() },
         )
         new.adEventCallback = object : NativeAdEventCallback, AdEventCallback by events {}

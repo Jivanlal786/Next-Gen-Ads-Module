@@ -240,7 +240,7 @@ private class BannerInlineAd(
     private fun info(): AdInfo {
         val size = core.errors.guard("Banner size") { ad.getAdSize() } ?: requestedSize
         val isPlain = core.errors.guard("Banner type") { ad.isCollapsible() } == false
-        return AdInfo(if (isPlain) AdFormat.BANNER else format, ad.getAdUnitId(), size.asText(), screen)
+        return AdInfo(if (isPlain) AdFormat.BANNER else format, ad.adUnitId, size.asText(), screen)
     }
 
     override fun viewFor(activity: Activity, heightDp: Int): View? {
@@ -272,4 +272,4 @@ private class BannerInlineAd(
     }
 }
 
-private fun AdSize.asText() = "${getWidth()}x${getHeight()}"
+private fun AdSize.asText() = "${width}x${height}"
