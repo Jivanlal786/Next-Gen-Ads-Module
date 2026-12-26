@@ -1,0 +1,139 @@
+name: Android CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, lint, Detekt and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # SonarQube needs the history to tell new code from old.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Compile
+        id: compile
+        run: ./gradlew --stacktrace :ads:compileDebugKotlin :sample:compileDebugKotlin
+
+      # Lint, Detekt and tests all run, so one push shows all problems at once.
+      - name: Android lint
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: ./gradlew lintDebug
+
+      - name: Detekt
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: ./gradlew --continue detekt
+
+      - name: Unit tests with coverage
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: ./gradlew testDebugUnitTest :ads:createDebugUnitTestCoverageReport
+
+      - name: Build the sample APK
+        run: ./gradlew :sample:assembleDebug
+
+      # The release build is unsigned. It proves that the shrinker (R8) works with the module.
+      - name: Build the release variant without signing
+        run: ./gradlew :sample:assembleRelease
+
+      - name: Check the APK
+        run: .github/scripts/apk-info.sh sample/build/outputs/apk/debug/sample-debug.apk | tee -a "$GITHUB_STEP_SUMMARY" apk-info.md
+
+      - name: Upload the sample APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: sample-debug-apk
+          path: |
+            sample/build/outputs/apk/debug/sample-debug.apk
+            apk-info.md
+          if-no-files-found: error
+          retention-days: 30
+
+      # Secrets can't be read in an "if", and pull requests from forks don't get them.
+      - name: Look for the SonarQube token
+        id: sonar
+        if: ${{ github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=SonarQube did not run::There is no SONAR_TOKEN secret for this run. The README says how to add it."
+          fi
+
+      - name: SonarQube analysis and quality gate
+        if: ${{ steps.sonar.outputs.enabled == 'true' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./gradlew sonar
+
+      - name: Upload the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  install:
+    name: Install and start on Android API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version and the target version.
+        api: [26, 37]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: sample-debug-apk
+          path: apk
+
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install, start and use the app
+        run: .github/scripts/try-on-emulator.sh "$(find apk -name '*.apk')" ${{ matrix.api }}
+
+      - name: Upload the screenshots and log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-api-${{ matrix.api }}
+          path: emulator-output/
+          if-no-files-found: ignore
+          retention-days: 14
