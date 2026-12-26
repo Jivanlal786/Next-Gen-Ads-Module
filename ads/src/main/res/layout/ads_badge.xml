@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AdMob requires this label on every native ad, at least 15 px in both directions. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorTertiaryContainer"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:minWidth="@dimen/ads_badge_min"
+    android:minHeight="@dimen/ads_badge_min"
+    android:paddingHorizontal="@dimen/ads_badge_padding"
+    android:text="@string/ads_badge"
+    android:textColor="?attr/colorOnTertiaryContainer"
+    android:textSize="@dimen/ads_text_small" />

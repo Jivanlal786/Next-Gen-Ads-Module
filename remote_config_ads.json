@@ -1,0 +1,12 @@
+{
+  "status": true,
+  "splash_ad_type": "AOS",
+  "interstitial_every_actions": 3,
+  "interstitial_gap_seconds": 60,
+  "interstitial_session_limit": 5,
+  "load_timeout_seconds": 8,
+  "app_open_min_away_seconds": 30,
+  "native_reload_on_click": false,
+  "ids": {},
+  "screens": {}
+}

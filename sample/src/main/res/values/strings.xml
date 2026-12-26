@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ads sample</string>
+
+    <!-- Replace with your own AdMob app ID in a real app. This is Google's test app ID. -->
+    <string name="ads_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+
+    <!-- Test screen. The ID only has to look right: this app swaps every ID for the test ID of the ad type. -->
+    <string name="test_fallback_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="test_all">Test all ads</string>
+    <string name="test_log_title">What happened</string>
+    <string name="test_log_clear">Clear</string>
+    <string name="test_log_empty">Nothing yet. Tap a button below.</string>
+    <string name="test_ids_title">Ad ID for the next tap</string>
+    <string name="test_id_good">Good ID</string>
+    <string name="test_id_fallback">First ID broken, second good</string>
+    <string name="test_id_empty">Empty ID</string>
+    <string name="test_banner_title">Banner</string>
+    <string name="test_method_show">show()</string>
+    <string name="test_method_banner_only">showBannerOnly()</string>
+    <string name="test_method_native_only">showNativeOnly()</string>
+    <string name="test_size_adaptive">Adaptive</string>
+    <string name="test_size_collapsible">Collapsible</string>
+    <string name="test_size_standard">320 x 50</string>
+    <string name="test_size_large">320 x 100</string>
+    <string name="test_size_medium">300 x 250</string>
+    <string name="test_size_native_65">Native 65 dp</string>
+    <string name="test_show_banner">Show this banner</string>
+    <string name="test_native_title">Native ad</string>
+    <string name="test_show_native">Show native ad</string>
+    <string name="test_state_none">Not asked for yet</string>
+    <string name="test_state_waiting">Loading, the space is held</string>
+    <string name="test_state_shown">On screen: %1$d x %2$d dp</string>
+    <string name="test_state_closed">No ad, the space is closed</string>
+    <string name="test_interstitial">Interstitial</string>
+    <string name="test_rewarded">Rewarded</string>
+    <string name="test_rewarded_interstitial">Rewarded interstitial</string>
+    <string name="test_app_open">App open</string>
+    <string name="test_load_and_show">Load and show</string>
+    <string name="test_preload">Preload</string>
+    <string name="test_show">Show</string>
+    <string name="test_preload_started">preload started, wait for ads_load</string>
+    <string name="test_preload_ready">an ad is ready, tap Show</string>
+    <string name="test_result_closed">shown and closed</string>
+    <string name="test_result_rewarded">reward earned, %1$d %2$s</string>
+    <string name="test_result_not_shown">not shown, %1$s. %2$s</string>
+    <string name="test_reason_actions">An interstitial is due on every 3rd tap.</string>
+    <string name="test_reason_too_soon">Too close to the last full-screen ad or to the start of the app. Try again in a minute.</string>
+    <string name="test_reason_session">The limit of 5 interstitials per session is reached. Close the app fully and start again.</string>
+    <string name="test_reason_first_launch">Never on the very first start. Close the app fully and start again.</string>
+    <string name="test_reason_not_loaded">Tap Preload first and wait for ads_load.</string>
+    <string name="test_reason_empty_id">An empty ID means no ad, and no fallback either.</string>
+    <string name="test_reason_not_ready">Consent or the ads SDK is still starting.</string>
+    <string name="test_reason_no_consent">Your consent doesn\'t allow ads. Change it under Privacy options.</string>
+    <string name="test_reason_premium">Premium is on. Switch it off on the main screen.</string>
+    <string name="test_reason_offline">No internet.</string>
+    <string name="test_reason_other">See the line before for details.</string>
+    <string name="test_by_hand_title">Test these by hand</string>
+    <string name="test_by_hand">Splash ad: close the app fully and open it again. Not on the very first start.\n\nSplash with Home or Back: press it while the splash screen is loading, wait a few seconds and come back.\n\nApp open on return: open this screen again without showing a banner or native ad, press Home, wait 40 seconds and come back. It stays away from screens that have an ad.\n\nRotation: turn the phone while a banner is on screen. The list above must not show a new ads_load.</string>
+
+    <string name="interstitial_preloaded">Interstitial: preload and show (every 3rd tap)</string>
+    <string name="interstitial_load">Interstitial: load and show (every 3rd tap)</string>
+    <!-- Google's test IDs. In a real app you pass the ones from your Remote Config. -->
+    <string name="main_banner_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="main_native_banner_id" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="click_interstitial_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <!-- Google has only one of these. The same ID twice counts as one, so put your own second ID here. -->
+    <string name="click_interstitial_fallback_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="banner_only_id" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="banner_only_fallback_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="detail_native_id" translatable="false">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="detail_native_fallback_id" translatable="false">ca-app-pub-3940256099942544/1044960115</string>
+    <string name="rewarded">Watch an ad for 50 coins</string>
+    <string name="rewarded_interstitial">Rewarded interstitial with intro</string>
+    <string name="banners">All banner sizes</string>
+    <string name="tabs">Two tabs, no ads on the payment tab</string>
+    <string name="list_ads">Native ads in a list</string>
+    <string name="link">Open a web page (no app open ad on return)</string>
+    <string name="link_url" translatable="false">https://policies.google.com/privacy</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_payment">Payment</string>
+    <string name="tab_home_text">The banner below belongs to the Activity.</string>
+    <string name="tab_payment_text">This Fragment is marked with NoAds, so the banner is hidden here.</string>
+    <string name="list_row">Row %1$d</string>
+    <string name="premium">Premium on or off</string>
+    <string name="theme">Light or dark theme</string>
+    <string name="privacy">Privacy options</string>
+    <string name="reward_text">Watch a short ad and get 50 coins</string>
+    <string name="reward_given">You got 50 coins</string>
+    <string name="detail_text">A Fragment with the large native ad</string>
+    <string name="label_native_standard">Native banner, 50 dp high</string>
+    <string name="label_native_65">Native banner, 65 dp high</string>
+    <string name="label_native_large">Native banner, 100 dp high</string>
+    <string name="label_native_medium">Native banner, 250 dp high</string>
+    <string name="label_medium">Banner 300 x 250, no native banner</string>
+</resources>

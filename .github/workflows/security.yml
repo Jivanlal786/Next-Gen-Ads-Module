@@ -1,0 +1,146 @@
+name: Security
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      SNYK_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: manual
+          - language: actions
+            build-mode: none
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        if: ${{ matrix.language == 'java-kotlin' }}
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-and-quality
+
+      # CodeQL reads the code while it compiles, so nothing may come from a cache.
+      # CodeQL 2.27.7 can't read Kotlin 2.5 yet. It gets the same code from the 2.4.21 compiler; the app keeps 2.5.
+      - name: Compile for CodeQL
+        if: ${{ matrix.build-mode == 'manual' }}
+        run: >
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks
+          -PcodeqlKotlin=2.4.21 -Pkotlin.compiler.execution.strategy=in-process
+          :ads:compileDebugKotlin :sample:compileDebugKotlin
+
+      - uses: github/codeql-action/analyze@v4
+        id: analyze
+        with:
+          category: /language:${{ matrix.language }}
+
+      - name: Show the findings, and fail on any
+        run: .github/scripts/codeql-findings.sh "${{ steps.analyze.outputs.sarif-output }}"
+
+  libraries:
+    name: Known problems in libraries (OSV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check that the lock files match the build
+        run: |
+          ./gradlew --quiet --no-configuration-cache :ads:dependencies :sample:dependencies --write-locks > /dev/null
+          git add --intent-to-add .
+          git diff --exit-code -- '*gradle.lockfile'
+
+      # The lock files name every library in the app, also the ones that other libraries bring along.
+      - name: Scan the libraries of the module and the sample
+        if: ${{ !cancelled() }}
+        uses: google/osv-scanner-action/osv-scanner-action@b7e784d42d6abb3382061ad6219ec31318d506ec # v2.8.1
+        with:
+          scan-args: |-
+            --lockfile=ads/gradle.lockfile
+            --lockfile=gradle.lockfile
+
+  # Secrets can't be read in an "if", and pull requests from forks don't get them.
+  tokens:
+    name: Look for the Snyk token
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      snyk: ${{ steps.find.outputs.snyk }}
+    steps:
+      - id: find
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [[ -n "$SNYK_TOKEN" ]]; then
+            echo "snyk=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Snyk did not run::There is no SNYK_TOKEN secret for this run. The README says how to add it."
+          fi
+
+  snyk:
+    name: Snyk dependency scan
+    needs: tokens
+    if: ${{ needs.tokens.outputs.snyk == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+
+      - name: Scan the libraries that end up in the app
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --all-sub-projects --configuration-matching='^releaseRuntimeClasspath$' -- --no-configuration-cache

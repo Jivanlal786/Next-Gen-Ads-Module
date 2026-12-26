@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google requires the reward, a visible way out and time to decide before a rewarded interstitial. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/ads_space_large">
+
+    <TextView
+        android:id="@+id/ads_intro_reward"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Watch a short ad and get 50 coins" />
+
+    <TextView
+        android:id="@+id/ads_intro_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ads_space_medium"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="The ad starts in 5 seconds" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ads_intro_skip"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="@dimen/ads_space_large"
+        android:text="@string/ads_intro_skip" />
+</LinearLayout>

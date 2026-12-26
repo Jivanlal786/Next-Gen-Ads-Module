@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Sample" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <!-- The system's launch screen. The Activity continues it with the same background and icon. -->
+    <style name="Theme.Sample.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ph_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Sample</item>
+    </style>
+</resources>

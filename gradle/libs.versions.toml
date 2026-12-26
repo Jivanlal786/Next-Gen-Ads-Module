@@ -1,0 +1,45 @@
+[versions]
+agp = "9.4.0"
+kotlin = "2.5.0"
+googleServices = "4.6.0"
+sonarqube = "7.6.0.18749"
+detekt = "2.0.0-alpha.8"
+adsMobileSdk = "1.7.0"
+ump = "4.0.0"
+firebaseBom = "35.3.0"
+lifecycle = "2.11.1"
+coroutines = "1.11.0"
+core = "1.20.0"
+coreSplashscreen = "1.2.0"
+appcompat = "1.8.0"
+activity = "1.13.1"
+fragment = "1.9.2"
+material = "1.14.0"
+guava = "33.7.2-android"
+junit = "4.13.2"
+
+[libraries]
+ads-mobile-sdk = { module = "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk", version.ref = "adsMobileSdk" }
+user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
+lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
+lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version.ref = "lifecycle" }
+lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
+coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+core-ktx = { module = "androidx.core:core-ktx", version.ref = "core" }
+core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+activity = { module = "androidx.activity:activity", version.ref = "activity" }
+fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }

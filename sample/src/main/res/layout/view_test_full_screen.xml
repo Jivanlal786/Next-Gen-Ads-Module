@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ad_gap"
+        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <!-- A chip group wraps its buttons when large fonts need more room. -->
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="@dimen/test_button_gap">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/load_and_show"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/test_load_and_show" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/preload"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/test_preload" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/show"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/test_show" />
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

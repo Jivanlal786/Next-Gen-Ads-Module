@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 200 dp and higher. The MediaView is never smaller than 120 dp, or Google serves no video. -->
+<com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainerLow">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/ads_space_small">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="@dimen/ads_ad_choices_space"
+            tools:ignore="RtlSymmetry">
+
+            <ImageView
+                android:id="@+id/ads_icon"
+                android:layout_width="@dimen/ads_icon_small"
+                android:layout_height="@dimen/ads_icon_small"
+                android:layout_marginEnd="@dimen/ads_space_small"
+                android:contentDescription="@string/ads_icon_description"
+                android:scaleType="fitCenter" />
+
+            <include
+                android:id="@+id/ads_badge"
+                layout="@layout/ads_badge" />
+
+            <TextView
+                android:id="@+id/ads_headline"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/ads_headline_height"
+                android:layout_marginStart="@dimen/ads_space_small"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="@dimen/ads_text_title"
+                android:autoSizeMinTextSize="@dimen/ads_text_min"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
+                android:maxLines="2"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                tools:text="A headline of the advertiser" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/ads_space_small"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
+                android:id="@+id/ads_media"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:minWidth="@dimen/ads_media_min" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/ads_space_medium"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ads_advertiser"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="@dimen/ads_text_small"
+                    tools:text="Advertiser" />
+
+                <TextView
+                    android:id="@+id/ads_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/ads_text_body"
+                    android:autoSizeMinTextSize="@dimen/ads_text_min"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="6"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="The text of the ad, up to ninety characters long, in a few lines next to the picture." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ads_call_to_action"
+                    style="@style/Widget.PridefulAds.CallToAction"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/ads_button_medium"
+                    android:layout_marginTop="@dimen/ads_space_small"
+                    tools:text="Install" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView>

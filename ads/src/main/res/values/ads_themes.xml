@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only used when the app theme is not Material 3. DayNight brings its own light and dark colours. -->
+    <style name="Theme.PridefulAds" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Widget.PridefulAds.CallToAction" parent="Widget.Material3.Button">
+        <item name="android:insetTop">@dimen/ads_button_inset</item>
+        <item name="android:insetBottom">@dimen/ads_button_inset</item>
+        <!-- Fixed height, so the default padding would cut off a second line. -->
+        <item name="android:paddingTop">@dimen/ads_button_inset</item>
+        <item name="android:paddingBottom">@dimen/ads_button_inset</item>
+        <item name="android:paddingStart">@dimen/ads_space_small</item>
+        <item name="android:paddingEnd">@dimen/ads_space_small</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textSize">@dimen/ads_text_button</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMaxTextSize">@dimen/ads_text_button</item>
+        <item name="android:autoSizeMinTextSize">@dimen/ads_text_smallest</item>
+    </style>
+</resources>
