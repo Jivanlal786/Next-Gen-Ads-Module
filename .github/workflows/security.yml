@@ -98,14 +98,6 @@ jobs:
             --lockfile=ads/gradle.lockfile
             --lockfile=sample/gradle.lockfile
 
-      - name: One-time proof that the scanner finds a known problem
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@b7e784d42d6abb3382061ad6219ec31318d506ec # v2.8.1
-        with:
-          scan-args: |-
-            --lockfile=.github/canary/gradle.lockfile
-
   # Secrets can't be read in an "if", and pull requests from forks don't get them.
   tokens:
     name: Look for the Snyk token

@@ -11,8 +11,8 @@ BannerAdManager.show(this, binding.bannerContainer)                 // banner
 InterstitialAdManager.loadAndShow(this) { openNext() }              // interstitial
 ```
 
-> **State of the project:** the logic is covered by 172 unit tests. The module has **not** been through a real Gradle build
-> or run on a phone yet. See [Known limits](#known-limits).
+> **State of the project:** the logic is covered by 172 unit tests, and the pipeline builds the sample app and tries it on
+> Android 8.0 and 17 emulators. Nobody has tried it on a real phone yet. See [Known limits](#known-limits).
 
 ## Contents
 
@@ -707,10 +707,10 @@ comments before you change code because of them.
 
 ## Known limits
 
-- No real Gradle build and no phone run yet. The code was checked against Google's documentation and hand-written stand-ins
-  for the SDKs, so small compile errors are possible.
-- Only a phone can prove these: how the layouts look with large fonts, that a banner survives a rotation, the consent form,
-  the splash screen with Back and Home, and that AdMob logs `ad_impression` by itself.
+- No run on a real phone yet. The emulators open the test screen, load Google's test ads, rotate, leave and come back.
+- Only a phone can prove these: how the layouts look with large fonts, the consent form, the splash screen with Back and
+  Home, full-screen ads from tap to close, and that AdMob logs `ad_impression` by itself.
+- `setPremium()` is saved in plain settings on the device. Ask Play Billing on every start and call it again.
 - Compose has no helper of its own.
 - The module can't know if an ad is in a good place. AdMob's rules stay your job, see
   [Where not to show ads](#where-not-to-show-ads).

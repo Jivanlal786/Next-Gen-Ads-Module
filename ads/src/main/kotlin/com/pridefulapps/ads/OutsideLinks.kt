@@ -27,7 +27,8 @@ fun Ads.openOutside(activity: Activity, intent: Intent): Boolean = try {
 }
 
 private fun notOpened(intent: Intent, error: RuntimeException): Boolean {
-    Ads.core?.errors?.warn("Could not open $intent: ${error.message}")
+    // Not the whole intent or message: a phone number or address in them has no place in the log.
+    Ads.core?.errors?.warn("Could not open ${intent.action}: ${error.javaClass.simpleName}")
     return false
 }
 

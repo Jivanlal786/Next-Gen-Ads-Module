@@ -23,10 +23,13 @@ New changes go on top. There is no released version yet.
 - An ID passed in a call decides alone. An empty one means no ad.
 - `Ads.init()` starts the ads SDK in the `Application` class when the user allowed ads on the last launch.
 - `showNative()` is now `showNativeOnly()`.
+- Guava, which comes along with Google's SDKs, moves from 32.0.1 to 33.7.2.
 
 ### Fixed
 - Consent from an earlier launch was read too early, so the SDK always waited for the consent update.
 - If the splash screen closed before the consent form could open, the form is asked for again on a later screen.
+- Security: Guava 32.0.1 has a known problem (CVE-2026-102554).
+- `Ads.openOutside()` no longer writes phone numbers or addresses to the log when nothing opens.
 
 ## 2026-12-25
 

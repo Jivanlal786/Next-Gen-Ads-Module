@@ -42,5 +42,10 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
 
+    constraints {
+        // Google's SDKs bring 32.0.1, which has a known security problem.
+        implementation(libs.guava) { because("CVE-2026-102554 is fixed in 33.7.2") }
+    }
+
     testImplementation(libs.junit)
 }

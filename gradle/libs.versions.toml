@@ -15,6 +15,7 @@ appcompat = "1.8.0"
 activity = "1.13.1"
 fragment = "1.9.2"
 material = "1.14.0"
+guava = "33.7.2-android"
 junit = "4.13.2"
 
 [libraries]
@@ -33,6 +34,7 @@ appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat"
 activity = { module = "androidx.activity:activity", version.ref = "activity" }
 fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
