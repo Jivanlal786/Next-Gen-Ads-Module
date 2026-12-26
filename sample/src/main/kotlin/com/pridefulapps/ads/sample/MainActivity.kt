@@ -74,7 +74,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun giveReward(result: AdResult) {
         // Premium users have no ads, so they get the reward anyway.
-        if (result is AdResult.Rewarded || Ads.isPremium) showToast(getString(R.string.reward_given)) else showResult(result)
+        val getsReward = result is AdResult.Rewarded || Ads.isPremium
+        if (getsReward) showToast(getString(R.string.reward_given)) else showResult(result)
     }
 
     private fun showResult(result: AdResult) = showToast(result.toString())
@@ -82,7 +83,8 @@ class MainActivity : AppCompatActivity() {
     private fun showToast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
     private fun switchTheme() {
-        val isNight = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isNight = nightMode == Configuration.UI_MODE_NIGHT_YES
         AppCompatDelegate.setDefaultNightMode(
             if (isNight) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES,
         )

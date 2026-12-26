@@ -28,9 +28,13 @@ internal class AdsConfigParser(
         return AdsConfig(
             enabled = values.readBoolean(STATUS, defaults.enabled),
             ids = AdFormat.entries.associateWith { (remoteIds[it] ?: defaults.idFor(it).trim()).orTestId(it) },
-            screenIds = defaults.screenIds.mapValues { (_, ids) -> ids.mapValues { (format, id) -> id.trim().orTestId(format) } },
+            screenIds = defaults.screenIds.mapValues { (_, ids) ->
+                ids.mapValues { (format, id) -> id.trim().orTestId(format) }
+            },
             remoteScreenIds = remoteScreens.keys.map { it.toString() }
-                .associateWith { name -> remoteScreens.readMap(name).readIds().mapValues { (format, id) -> id.orTestId(format) } }
+                .associateWith { name ->
+                    remoteScreens.readMap(name).readIds().mapValues { (format, id) -> id.orTestId(format) }
+                }
                 .filterValues { it.isNotEmpty() },
             remotelyOff = remoteIds.filterValues { it.isEmpty() }.keys,
             useTestIds = useTestIds,
@@ -62,7 +66,8 @@ internal class AdsConfigParser(
     private fun Map<*, *>.readInt(key: String, default: Int): Int = when (val value = this[key]) {
         null -> default
         is Number -> value.toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
-        else -> value.toString().trim().toIntOrNull() ?: default.also { warn("'$key' in the ads config is not a number") }
+        else -> value.toString().trim().toIntOrNull()
+            ?: default.also { warn("'$key' in the ads config is not a number") }
     }
 
     private fun Map<*, *>.readBoolean(key: String, default: Boolean): Boolean =
@@ -78,7 +83,9 @@ internal class AdsConfigParser(
         return when (value.uppercase()) {
             "IS" -> AdFormat.INTERSTITIAL
             "AOS", "" -> AdFormat.APP_OPEN
-            else -> AdFormat.APP_OPEN.also { warn("'$SPLASH_AD_TYPE' in the ads config is not IS or AOS, so it is app open") }
+            else -> AdFormat.APP_OPEN.also {
+                warn("'$SPLASH_AD_TYPE' in the ads config is not IS or AOS, so it is app open")
+            }
         }
     }
 

@@ -42,7 +42,7 @@ internal class AppOpenReturn(private val core: AdsCore, private val hasWelcomeBa
     }
 
     fun onForeground() {
-        val leftThroughApp = core.state.consumeAppOpenSkip()
+        val leftThroughApp = core.state.returnSkip.consume()
         val coldStart = isColdStart.also { isColdStart = false }
         val activity = core.hosts.lastStarted ?: return
         val hostId = core.hosts.idOf(activity)
@@ -51,7 +51,7 @@ internal class AppOpenReturn(private val core: AdsCore, private val hasWelcomeBa
             leftThroughApp = leftThroughApp,
             awayMs = core.state.lastAwayMs,
             isNewScreen = hostId in newScreens,
-            isOwnScreen = core.isOwn(activity),
+            isOwnScreen = core.ownScreens.isOwn(activity.javaClass.name),
         )
         // Fragments and banners are only ready when the screen has settled, so the rest is checked there.
         pending = Pending(hostId, visit).takeIf { settings != null }
@@ -66,29 +66,34 @@ internal class AppOpenReturn(private val core: AdsCore, private val hasWelcomeBa
     }
 
     private fun show(hostId: String, atForeground: ReturnVisit) {
-        val settings = settings ?: return
-        val activity = core.hosts.find(hostId) ?: return
-        val visit = atForeground.copy(
-            isConsentRunning = core.isConsentRunning,
-            isMarked = activity.javaClass in settings.excluded || activity.showsNoAppOpenAds() || core.splash.isSplash(hostId),
-            hasVisibleAd = core.showsInlineAd(activity),
-            isAnotherAdOpen = core.fullScreen.isBusy,
-        )
-        val block = visit.block(core.config.limits.appOpenMinAwaySeconds * 1_000L, hasWelcomeBackScreen)
-        if (block != null) return core.errors.debug("No app open ad on return: $block (${activity.javaClass.name})")
-        // Checked before the cover goes up, so it never flashes without an ad behind it.
-        if (core.guard.showBlock(AdFormat.APP_OPEN, settings.spot) != null) return
-        if (!core.fullScreen.isReady(AdFormat.APP_OPEN, settings.spot)) return
-
+        val settings = settings
+        val activity = core.hosts.find(hostId)
+        if (settings == null || activity == null || !mayShow(activity, hostId, atForeground, settings)) return
         if (hasWelcomeBackScreen) {
             welcomeBack.show(activity, hostId)
-            core.updateInlineSlots()
+            core.inlineSlots.update()
         }
         core.fullScreen.start(
             FullScreenCall(AdFormat.APP_OPEN, hostId, waitForLoad = false, settings.spot) {
                 welcomeBack.hide()
-                core.updateInlineSlots()
+                core.inlineSlots.update()
             },
         )
+    }
+
+    private fun mayShow(activity: Activity, hostId: String, atForeground: ReturnVisit, settings: Settings): Boolean {
+        val isExcluded = activity.javaClass in settings.excluded || activity.showsNoAppOpenAds()
+        val visit = atForeground.copy(
+            isConsentRunning = core.isConsentRunning,
+            isMarked = isExcluded || core.splash.isSplash(hostId),
+            hasVisibleAd = core.inlineSlots.isAnySeenOn(activity),
+            isAnotherAdOpen = core.fullScreen.isBusy,
+        )
+        val block = visit.block(core.config.limits.appOpenMinAwayMs, hasWelcomeBackScreen)
+        if (block != null) core.errors.debug("No app open ad on return: $block (${activity.javaClass.name})")
+        // Checked before the cover goes up, so it never flashes without an ad behind it.
+        return block == null &&
+            core.guard.showBlock(AdFormat.APP_OPEN, settings.spot) == null &&
+            core.fullScreen.isReady(AdFormat.APP_OPEN, settings.spot)
     }
 }

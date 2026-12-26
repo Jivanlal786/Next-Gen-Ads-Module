@@ -60,11 +60,6 @@ jobs:
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: ./gradlew :sample:assembleDebug
 
-      # The release build is unsigned. It proves that the shrinker (R8) works with the module.
-      - name: Build the release variant without signing
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        run: ./gradlew :sample:assembleRelease
-
       - name: Check the APK
         if: ${{ !cancelled() && steps.debug-apk.outcome == 'success' }}
         run: .github/scripts/apk-info.sh sample/build/outputs/apk/debug/sample-debug.apk | tee -a "$GITHUB_STEP_SUMMARY" apk-info.md
@@ -80,6 +75,11 @@ jobs:
             apk-info.md
           if-no-files-found: error
           retention-days: 30
+
+      # The release build is unsigned. It proves that the shrinker (R8) works with the module.
+      - name: Build the release variant without signing
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: ./gradlew :sample:assembleRelease
 
       # Secrets can't be read in an "if", and pull requests from forks don't get them.
       - name: Look for the SonarQube token

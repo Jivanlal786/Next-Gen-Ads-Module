@@ -9,12 +9,10 @@ import kotlinx.coroutines.CancellationException
  */
 internal class AdsErrors(private val verbose: Boolean, private val onError: (Throwable) -> Unit) {
 
-    inline fun <T> guard(what: String, block: () -> T): T? = try {
-        block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        report(what, e)
+    /** Google documents no list of what its SDKs may throw. Errors like a full memory still get through. */
+    inline fun <T> guard(what: String, block: () -> T): T? = runCatching(block).getOrElse { error ->
+        if (error !is Exception || error is CancellationException) throw error
+        report(what, error)
         null
     }
 

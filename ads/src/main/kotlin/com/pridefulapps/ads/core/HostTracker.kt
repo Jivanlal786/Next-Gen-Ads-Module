@@ -63,7 +63,8 @@ internal class HostTracker<H : Any> {
         val host = live[id]
         when {
             host != null && host === resumed -> block(host)
-            host != null || id in awaitingRecreation -> pending.getOrPut(id, ::mutableListOf) += Pending(onDropped, block)
+            host != null || id in awaitingRecreation ->
+                pending.getOrPut(id, ::mutableListOf) += Pending(onDropped, block)
             else -> onDropped()
         }
     }

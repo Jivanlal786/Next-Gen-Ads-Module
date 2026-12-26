@@ -35,7 +35,7 @@ internal sealed class AdEvent(val name: String, val params: Map<String, Any>) {
     class Paid(revenue: AdRevenue) : AdEvent(
         "ads_revenue",
         mapOf(
-            "revenue" to revenue.valueMicros / 1_000_000.0,
+            "revenue" to revenue.valueMicros / MICROS,
             "revenue_currency" to revenue.currency,
             "revenue_precision" to revenue.precision,
             "ad_source" to revenue.source,
@@ -48,6 +48,7 @@ internal fun interface AdsTracker {
 }
 
 private const val MAX_VALUE_LENGTH = 100
+private const val MICROS = 1_000_000.0
 
 /** Everything an event says, as it goes to Firebase. */
 internal fun eventParams(ad: AdInfo, event: AdEvent): Map<String, Any> = buildMap {

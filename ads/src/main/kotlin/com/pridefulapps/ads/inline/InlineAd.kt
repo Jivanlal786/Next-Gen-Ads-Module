@@ -103,8 +103,8 @@ internal fun interface InlineAdLoader {
 }
 
 /**
- * Events of banners and native ads. [info] is read at the moment of the event, because a refresh can bring another size,
- * and a native ad gets wider when the screen rotates.
+ * Events of banners and native ads. [info] is read at the moment of the event, because a refresh can bring another
+ * size, and a native ad gets wider when the screen rotates.
  */
 internal fun inlineAdEvents(
     core: AdsCore,
@@ -120,7 +120,7 @@ internal fun inlineAdEvents(
     override fun onAdClicked() {
         track(AdEvent.Clicked())
         MainThread.post {
-            core.state.skipNextAppOpen()
+            core.state.returnSkip.skipNext()
             onClicked()
         }
     }

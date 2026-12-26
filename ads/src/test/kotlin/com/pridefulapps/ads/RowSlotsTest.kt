@@ -13,7 +13,11 @@ class RowSlotsTest {
     private val onScreen = mutableSetOf<String>()
     private val destroyed = mutableListOf<String>()
     private var created = 0
-    private val slots = RowSlots<Slot>(maxRows = 3, isOnScreen = { it.key in onScreen }, destroy = { destroyed += it.key })
+    private val slots = RowSlots<Slot>(
+        maxRows = 3,
+        isOnScreen = { it.key in onScreen },
+        destroy = { destroyed += it.key },
+    )
 
     private fun row(key: String, kind: String = "native") =
         slots.row(key, isSame = { it.kind == kind }) { Slot(key, kind).also { created++ } }

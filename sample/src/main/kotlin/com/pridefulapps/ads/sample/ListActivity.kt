@@ -41,7 +41,9 @@ sealed interface Row {
     data class Ad(val key: String) : Row
 }
 
-private class RowsAdapter(private val activity: ComponentActivity) : ListAdapter<Row, RecyclerView.ViewHolder>(RowDiff) {
+private class RowsAdapter(
+    private val activity: ComponentActivity,
+) : ListAdapter<Row, RecyclerView.ViewHolder>(RowDiff) {
 
     private class TextHolder(val binding: RowTextBinding) : RecyclerView.ViewHolder(binding.root)
     private class AdHolder(val binding: RowAdBinding) : RecyclerView.ViewHolder(binding.root)
@@ -60,7 +62,9 @@ private class RowsAdapter(private val activity: ComponentActivity) : ListAdapter
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val row = getItem(position)
         if (holder is TextHolder && row is Row.Text) holder.binding.rowText.text = row.text
-        if (holder is AdHolder && row is Row.Ad) NativeAdManager.showInList(activity, holder.binding.rowAd, row.key, "list")
+        if (holder is AdHolder && row is Row.Ad) {
+            NativeAdManager.showInList(activity, holder.binding.rowAd, row.key, "list")
+        }
     }
 
     private companion object {

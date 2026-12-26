@@ -49,25 +49,25 @@ class AdsStateTest {
 
     @Test
     fun `a trip out of the app skips one app open ad`() {
-        state.skipNextAppOpen()
-        state.onScreenPaused()
-        assertTrue(state.consumeAppOpenSkip())
-        assertFalse(state.consumeAppOpenSkip())
+        state.returnSkip.skipNext()
+        state.returnSkip.onScreenPaused()
+        assertTrue(state.returnSkip.consume())
+        assertFalse(state.returnSkip.consume())
     }
 
     @Test
     fun `a skip that was not needed doesn't hit a later return`() {
-        state.skipNextAppOpen()
-        state.onScreenPaused()
-        state.onScreenBack()
-        assertFalse("the share sheet closed without leaving the app", state.consumeAppOpenSkip())
+        state.returnSkip.skipNext()
+        state.returnSkip.onScreenPaused()
+        state.returnSkip.onScreenBack()
+        assertFalse("the share sheet closed without leaving the app", state.returnSkip.consume())
     }
 
     @Test
     fun `a skip set while the screen is settling stays`() {
-        state.skipNextAppOpen()
-        state.onScreenBack()
-        assertTrue(state.consumeAppOpenSkip())
+        state.returnSkip.skipNext()
+        state.returnSkip.onScreenBack()
+        assertTrue(state.returnSkip.consume())
     }
 
     @Test

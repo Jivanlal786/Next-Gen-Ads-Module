@@ -50,14 +50,15 @@ enum class BannerSize {
     MEDIUM,
 
     /**
-     * Always a native banner, full width and 65 dp high, with a layout of its own. Google has no banner of this size, so
-     * `show()` uses only `nativeAdId` for it.
+     * Always a native banner, full width and 65 dp high, with a layout of its own. Google has no banner of this size,
+     * so `show()` uses only `nativeAdId` for it.
      */
     NATIVE_BANNER_65,
 }
 
 /**
- * All banners, native banners too. The container is a FrameLayout with an ID, `match_parent` wide and `wrap_content` high.
+ * All banners, native banners too. The container is a FrameLayout with an ID, `match_parent` wide and `wrap_content`
+ * high.
  *
  * - [show]: Google's banner, and a native banner of the same height and full width if that fails.
  * - [showBannerOnly]: Google's banner only.
@@ -68,10 +69,10 @@ enum class BannerSize {
  * All of these are optional:
  * - `adId`: the ad unit ID for this call. It decides alone. An empty one means no ad here at all.
  * - `nativeAdId`, in `show()`: the ID of the native banner. An empty one means no native banner.
- * - `fallbackAdId`, in the other two: a second ID of the same kind, tried once when the first one fails to load. Empty or
- *   null means none.
- * - `screen`: a name of yours for the place, e.g. "home". It goes into the Firebase events, and without an `adId` it picks
- *   the IDs you set for that screen.
+ * - `fallbackAdId`, in the other two: a second ID of the same kind, tried once when the first one fails to load. Empty
+ *   or null means none.
+ * - `screen`: a name of yours for the place, e.g. "home". It goes into the Firebase events, and without an `adId` it
+ *   picks the IDs you set for that screen.
  */
 object BannerAdManager {
 
@@ -96,8 +97,8 @@ object BannerAdManager {
     ) = showInlineAd(fragment, container, withNative(size, AdSpot(screen, adId), nativeAdId), BannerLoader)
 
     /**
-     * Google's banner and never a native one. If both IDs fail, the container closes. [BannerSize.NATIVE_BANNER_65] shows
-     * nothing here.
+     * Google's banner and never a native one. If both IDs fail, the container closes. [BannerSize.NATIVE_BANNER_65]
+     * shows nothing here.
      */
     fun showBannerOnly(
         activity: ComponentActivity,
@@ -118,8 +119,8 @@ object BannerAdManager {
     ) = showInlineAd(fragment, container, only(InlineKind.BANNER_ONLY, size, screen, adId, fallbackAdId), BannerLoader)
 
     /**
-     * A native banner and never Google's: full width, as high as the banner of the same [size]. Its IDs are native ad unit
-     * IDs.
+     * A native banner and never Google's: full width, as high as the banner of the same [size]. Its IDs are native ad
+     * unit IDs.
      */
     fun showNativeOnly(
         activity: ComponentActivity,
@@ -128,7 +129,9 @@ object BannerAdManager {
         screen: String? = null,
         adId: String? = null,
         fallbackAdId: String? = null,
-    ) = showInlineAd(activity, container, only(InlineKind.NATIVE_BANNER, size, screen, adId, fallbackAdId), BannerLoader)
+    ) = only(InlineKind.NATIVE_BANNER, size, screen, adId, fallbackAdId).let {
+        showInlineAd(activity, container, it, BannerLoader)
+    }
 
     fun showNativeOnly(
         fragment: Fragment,
@@ -137,7 +140,9 @@ object BannerAdManager {
         screen: String? = null,
         adId: String? = null,
         fallbackAdId: String? = null,
-    ) = showInlineAd(fragment, container, only(InlineKind.NATIVE_BANNER, size, screen, adId, fallbackAdId), BannerLoader)
+    ) = only(InlineKind.NATIVE_BANNER, size, screen, adId, fallbackAdId).let {
+        showInlineAd(fragment, container, it, BannerLoader)
+    }
 
     private fun only(kind: InlineKind, size: BannerSize, screen: String?, adId: String?, fallbackAdId: String?) =
         InlineAdRequest(kind, size, AdSpot(screen, adId, fallbackAdId))
@@ -244,11 +249,14 @@ private class BannerInlineAd(
     }
 
     override fun viewFor(activity: Activity, heightDp: Int): View? {
-        view?.takeIf { it.context === activity }?.let { return it }
-        if (!onDetached()) return null
-        return AdView(activity).also {
-            it.registerBannerAd(ad, activity)
-            view = it
+        val current = view
+        return when {
+            current != null && current.context === activity -> current
+            onDetached() -> AdView(activity).also {
+                it.registerBannerAd(ad, activity)
+                view = it
+            }
+            else -> null
         }
     }
 
@@ -259,9 +267,9 @@ private class BannerInlineAd(
     override fun onDetached(): Boolean {
         val old = view ?: return true
         view = null
-        if (core.errors.guard("Banner detach") { old.unregisterBannerAd() } != null) return true
-        core.errors.guard("Banner destroy") { old.destroy() }
-        return false
+        val isKept = core.errors.guard("Banner detach") { old.unregisterBannerAd() } != null
+        if (!isKept) core.errors.guard("Banner destroy") { old.destroy() }
+        return isKept
     }
 
     override fun destroy() {

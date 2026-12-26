@@ -9,7 +9,8 @@ internal enum class Readiness { STARTING, READY, NO_CONSENT }
 
 /**
  * The one place that decides whether an ad may load or show.
- * Every ad: status, premium, consent, ID. Interstitial also: session limit, actions and time, except on the splash screen.
+ * Every ad: status, premium, consent, ID. Interstitial also: session limit, actions and time, except on the splash
+ * screen.
  */
 internal class AdGuard(
     private val config: () -> AdsConfig,
@@ -31,10 +32,11 @@ internal class AdGuard(
     fun loadBlock(format: AdFormat, spot: AdSpot = AdSpot()): NotShownReason? = commonBlock() ?: when {
         config().idsToTry(format, spot) == null -> NotShownReason.EMPTY_ID
         config().idsToTry(format, spot).isNullOrEmpty() -> NotShownReason.LOAD_FAILED
-        format == AdFormat.INTERSTITIAL && !spot.isSplash && state.interstitialsThisSession >= limits.interstitialSessionLimit ->
-            NotShownReason.SESSION_LIMIT
+        format == AdFormat.INTERSTITIAL && !spot.isSplash && isSessionUsedUp() -> NotShownReason.SESSION_LIMIT
         else -> null
     }
+
+    private fun isSessionUsedUp() = state.interstitialsThisSession >= limits.interstitialSessionLimit
 
     /** The IDs that may be requested now, in the order to try them. */
     fun idsToLoad(format: AdFormat, spot: AdSpot): List<String> =
@@ -42,9 +44,10 @@ internal class AdGuard(
 
     /** Why this full-screen ad may not appear right now, or null. */
     fun showBlock(format: AdFormat, spot: AdSpot = AdSpot()): NotShownReason? {
-        // AdMob guidance: no app open ad on the very first start. Checked first, so that start doesn't wait for the SDK.
-        // An interstitial on the splash screen is the more intrusive one, so it gets the same rule.
-        if ((format == AdFormat.APP_OPEN || spot.isSplash) && state.isLoaded && state.isFirstLaunch) return NotShownReason.FIRST_LAUNCH
+        // AdMob guidance: no app open ad on the very first start. Checked first, so that start doesn't wait for the
+        // SDK. An interstitial on the splash screen is the more intrusive one, so it gets the same rule.
+        val isStartAd = format == AdFormat.APP_OPEN || spot.isSplash
+        if (isStartAd && state.isLoaded && state.isFirstLaunch) return NotShownReason.FIRST_LAUNCH
         return loadBlock(format, spot) ?: timingBlock(format, spot)
     }
 
@@ -58,7 +61,7 @@ internal class AdGuard(
             clock.elapsedMs() - state.sessionStartedAtMs < LAUNCH_GRACE_MS -> NotShownReason.TOO_SOON
             state.actionsSinceInterstitial < maxOf(limits.interstitialEveryActions, MIN_ACTIONS) ->
                 NotShownReason.NOT_ENOUGH_ACTIONS
-            else -> gapBlock(maxOf(limits.interstitialGapSeconds * 1_000L, MIN_GAP_MS))
+            else -> gapBlock(maxOf(limits.interstitialGapMs, MIN_GAP_MS))
         }
         AdFormat.APP_OPEN, AdFormat.REWARDED_INTERSTITIAL -> gapBlock(MIN_GAP_MS)
         // The user asks for a rewarded ad, so it has no gap.

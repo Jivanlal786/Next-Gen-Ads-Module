@@ -5,23 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
-import com.pridefulapps.ads.AdFormat
 import com.pridefulapps.ads.AdResult
 import com.pridefulapps.ads.Ads
 import com.pridefulapps.ads.NotShownReason
 import com.pridefulapps.ads.castOrNull
-import com.pridefulapps.ads.config.AdSpot
 import com.pridefulapps.ads.core.AdsCore
 import com.pridefulapps.ads.core.MainThread
 import com.pridefulapps.ads.core.isNoAds
 import com.pridefulapps.ads.core.showsNoAds
-
-internal class AdCall(
-    val format: AdFormat,
-    val spot: AdSpot,
-    val waitForLoad: Boolean,
-    val rewardText: String = "",
-)
 
 internal fun <T : ComponentActivity> launch(activity: T, call: AdCall, onDone: T.(AdResult) -> Unit) = MainThread.run {
     val blocked = blockFor(activity, isNoAds = activity.showsNoAds())
@@ -74,11 +65,9 @@ private fun AdsCore.startFullScreen(activity: Activity, call: AdCall, onDone: (A
     )
 }
 
-private fun FragmentManager.findDeep(matches: (Fragment) -> Boolean): Fragment? {
-    for (fragment in fragments) {
-        if (matches(fragment)) return fragment
+private fun FragmentManager.findDeep(matches: (Fragment) -> Boolean): Fragment? =
+    fragments.firstNotNullOfOrNull { fragment ->
         // childFragmentManager throws on a fragment that is not attached.
-        if (fragment.isAdded) fragment.childFragmentManager.findDeep(matches)?.let { return it }
+        val inside = { if (fragment.isAdded) fragment.childFragmentManager.findDeep(matches) else null }
+        if (matches(fragment)) fragment else inside()
     }
-    return null
-}

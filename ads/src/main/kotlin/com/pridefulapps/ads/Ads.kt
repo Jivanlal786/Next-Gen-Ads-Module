@@ -8,10 +8,9 @@ import com.pridefulapps.ads.core.AdsCore
 import com.pridefulapps.ads.core.MainThread
 
 /**
- * Entry point. Call [init] in `Application.onCreate()` and [SplashAdManager.start] in the splash Activity, or [start] if you
- * have none.
- * After that every ad is one line: [BannerAdManager], [NativeAdManager], [InterstitialAdManager], [RewardedAdManager],
- * [RewardedInterstitialAdManager], [AppOpenAdManager].
+ * Entry point. Call [init] in `Application.onCreate()` and [SplashAdManager.start] in the splash Activity, or [start]
+ * if you have none. After that every ad is one line: [BannerAdManager], [NativeAdManager], [InterstitialAdManager],
+ * [RewardedAdManager], [RewardedInterstitialAdManager], [AppOpenAdManager].
  */
 object Ads {
 
@@ -26,8 +25,8 @@ object Ads {
     val isPrivacyOptionsRequired: Boolean get() = core?.consent?.isPrivacyOptionsRequired ?: false
 
     /**
-     * Reads the saved state and Remote Config, and starts the ads SDK if the user allowed ads on the last launch. All of that
-     * runs in the background. On the very first launch the SDK starts right after the consent form.
+     * Reads the saved state and Remote Config, and starts the ads SDK if the user allowed ads on the last launch. All
+     * of that runs in the background. On the very first launch the SDK starts right after the consent form.
      */
     fun init(application: Application, setup: AdsSetup) = MainThread.run {
         if (core == null) core = AdsCore(application, setup)
@@ -54,11 +53,13 @@ object Ads {
     }
 
     fun showPrivacyOptions(activity: Activity) = MainThread.run {
-        withCore("showPrivacyOptions") { core -> core.consent.showPrivacyOptions(activity, core::onConsentSettled) }
+        withCore("showPrivacyOptions") { core ->
+            core.consent.showPrivacyOptions(activity, core.consentStart::onSettled)
+        }
     }
 
     /** Null, with a log line, when [init] was forgotten. */
-    internal fun <R : Any> withCore(what: String, block: (AdsCore) -> R): R? {
+    internal fun <T : Any> withCore(what: String, block: (AdsCore) -> T): T? {
         val current = core
         if (current == null) Log.e("PridefulAds", "$what: call Ads.init() in your Application class first")
         return current?.let(block)

@@ -20,10 +20,14 @@ internal enum class NativeLayout {
     SMALL, BANNER_65, MEDIUM, LARGE;
 
     companion object {
+        private const val LARGE_FROM_DP = 200
+        private const val MEDIUM_FROM_DP = 90
+        private const val BANNER_65_DP = 65
+
         fun forHeight(heightDp: Int): NativeLayout = when {
-            heightDp >= 200 -> LARGE
-            heightDp >= 90 -> MEDIUM
-            heightDp == 65 -> BANNER_65
+            heightDp >= LARGE_FROM_DP -> LARGE
+            heightDp >= MEDIUM_FROM_DP -> MEDIUM
+            heightDp == BANNER_65_DP -> BANNER_65
             else -> SMALL
         }
     }

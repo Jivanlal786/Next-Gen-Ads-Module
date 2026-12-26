@@ -155,7 +155,8 @@ class PassedAdIdTest {
 
     @Test
     fun `showNativeOnly and the native ad never ask for a Google banner`() {
-        listOf(InlineKind.NATIVE_BANNER to AdFormat.NATIVE_BANNER, InlineKind.NATIVE to AdFormat.NATIVE).forEach { (kind, format) ->
+        val kinds = mapOf(InlineKind.NATIVE_BANNER to AdFormat.NATIVE_BANNER, InlineKind.NATIVE to AdFormat.NATIVE)
+        kinds.forEach { (kind, format) ->
             BannerSize.entries.forEach { size ->
                 assertEquals(listOf(format to PASSED_AD_ID, format to FALLBACK_AD_ID), tries(kind, both, size = size))
             }

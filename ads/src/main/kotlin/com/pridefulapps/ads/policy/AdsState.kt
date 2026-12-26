@@ -10,8 +10,7 @@ internal class AdsState(private val store: AdsStore, private val clock: AdClock)
     private var isLaunchCounted = false
     private var backgroundedAtMs: Long? = null
 
-    private var isAppOpenSkipped = false
-    private var pausedSinceSkip = false
+    val returnSkip = ReturnSkip()
 
     var isLoaded = false
         private set
@@ -91,36 +90,18 @@ internal class AdsState(private val store: AdsStore, private val clock: AdClock)
 
     /** Returns true when the user was away long enough for a new session to begin. */
     fun onForeground(): Boolean {
-        lastAwayMs = clock.elapsedMs() - (backgroundedAtMs ?: return false)
+        val leftAtMs = backgroundedAtMs ?: return false
         backgroundedAtMs = null
-        if (lastAwayMs < SESSION_TIMEOUT_MS) return false
-        sessionStartedAtMs = clock.elapsedMs()
-        actionsSinceInterstitial = 0
-        interstitialsThisSession = 0
-        collapsibleUsed = false
-        return true
+        lastAwayMs = clock.elapsedMs() - leftAtMs
+        val isNewSession = lastAwayMs >= SESSION_TIMEOUT_MS
+        if (isNewSession) {
+            sessionStartedAtMs = clock.elapsedMs()
+            actionsSinceInterstitial = 0
+            interstitialsThisSession = 0
+            collapsibleUsed = false
+        }
+        return isNewSession
     }
-
-    // region App open ads after a trip that began in the app
-
-    /** The next return comes from an ad, a link, share or the camera, so no ad should greet the user. */
-    fun skipNextAppOpen() {
-        isAppOpenSkipped = true
-        pausedSinceSkip = false
-    }
-
-    fun consumeAppOpenSkip(): Boolean = isAppOpenSkipped.also { isAppOpenSkipped = false }
-
-    fun onScreenPaused() {
-        pausedSinceSkip = true
-    }
-
-    /** The user is back without having left the app, e.g. closed the share sheet. The skip must not hit a later return. */
-    fun onScreenBack() {
-        if (pausedSinceSkip) isAppOpenSkipped = false
-    }
-
-    // endregion
 
     private fun update(state: SavedAdsState) {
         // Before restore() a save would overwrite what is on disk; restore() picks up the change instead.

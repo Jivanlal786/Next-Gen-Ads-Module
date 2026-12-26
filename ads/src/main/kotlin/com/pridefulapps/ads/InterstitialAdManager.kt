@@ -17,7 +17,9 @@ object InterstitialAdManager : DirectFullScreenAdManager(AdFormat.INTERSTITIAL) 
     override fun source(errors: AdsErrors, clock: AdClock): FullScreenAdSource<Activity> = SdkFullScreenSource(
         SdkCalls(
             load = { request, callback -> InterstitialAd.load(request, callback) },
-            startPreload = { id, configuration, callback -> InterstitialAdPreloader.start(id, configuration, callback) },
+            startPreload = { id, configuration, callback ->
+                InterstitialAdPreloader.start(id, configuration, callback)
+            },
             stopPreload = { InterstitialAdPreloader.destroy(it) },
             isPreloaded = { InterstitialAdPreloader.isAdAvailable(it) },
             poll = { InterstitialAdPreloader.pollAd(it) },

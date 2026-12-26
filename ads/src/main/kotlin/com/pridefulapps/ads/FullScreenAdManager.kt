@@ -11,7 +11,9 @@ import com.pridefulapps.ads.fullscreen.FullScreenAdSource
 import com.pridefulapps.ads.fullscreen.launch
 import com.pridefulapps.ads.policy.AdClock
 
-/** What all full-screen managers share. Consent, limits and one ad at a time are checked in one place for all of them. */
+/**
+ * What all full-screen managers share. Consent, limits and one ad at a time are checked in one place for all of them.
+ */
 abstract class FullScreenAdManager internal constructor(internal val format: AdFormat) {
 
     /** True when an ad is loaded. The gap between ads can still hold it back. */
@@ -22,8 +24,8 @@ abstract class FullScreenAdManager internal constructor(internal val format: AdF
         Ads.core?.fullScreen?.isReady(format, AdSpot(screen, adId, fallbackAdId)) ?: false
 
     /**
-     * Keeps one ad ready from now on. Call it once per ID. An ad belongs to its ID, so pass the same IDs here as in `show()`.
-     * [fallbackAdId] is loaded only while [adId] has no ad.
+     * Keeps one ad ready from now on. Call it once per ID. An ad belongs to its ID, so pass the same IDs here as in
+     * `show()`. [fallbackAdId] is loaded only while [adId] has no ad.
      */
     fun preload(screen: String? = null, adId: String? = null, fallbackAdId: String? = null) = MainThread.run {
         val spot = AdSpot(screen, adId, fallbackAdId)
@@ -43,8 +45,8 @@ abstract class FullScreenAdManager internal constructor(internal val format: AdF
  * All of these are optional:
  * - `adId`: the ad unit ID for this call. It decides alone. An empty one means no ad and no fallback.
  * - `fallbackAdId`: a second ID, tried once when the first one fails to load. Empty or null means none.
- * - `screen`: a name of yours for the place, e.g. "home". It goes into the Firebase events, and without an `adId` it picks
- *   the ID you set for that screen.
+ * - `screen`: a name of yours for the place, e.g. "home". It goes into the Firebase events, and without an `adId` it
+ *   picks the ID you set for that screen.
  *
  * The callback runs exactly once, whether an ad was shown or not, so put your next step there.
  * Its `this` is the current instance of your screen, also after a rotation. It is skipped only

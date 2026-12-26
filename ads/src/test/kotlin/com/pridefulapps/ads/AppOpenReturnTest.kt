@@ -12,7 +12,8 @@ import org.junit.Test
 
 class AppOpenReturnTest {
 
-    private fun ReturnVisit.block(welcomeBack: Boolean = false) = block(minAwayMs = 30_000, hasWelcomeBackScreen = welcomeBack)
+    private fun ReturnVisit.block(welcomeBack: Boolean = false) =
+        block(minAwayMs = 30_000, hasWelcomeBackScreen = welcomeBack)
 
     @Test
     fun `a normal return may show an ad`() {
@@ -48,7 +49,8 @@ class AppOpenReturnTest {
     @Test
     fun `screens of other SDKs are told apart from the app's own`() {
         val screens = OwnScreens(listOf("com.shop.app", "com.shop.app.debug", ""))
-        listOf("com.shop.app.MainActivity", "com.shop.feature.ListActivity").forEach { assertTrue(it, screens.isOwn(it)) }
+        listOf("com.shop.app.MainActivity", "com.shop.feature.ListActivity")
+            .forEach { assertTrue(it, screens.isOwn(it)) }
         listOf(
             "com.razorpay.CheckoutActivity",
             "com.google.android.libraries.ads.mobile.sdk.common.AdActivity",

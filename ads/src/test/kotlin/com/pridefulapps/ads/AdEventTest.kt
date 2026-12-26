@@ -14,7 +14,8 @@ class AdEventTest {
     private val paid = AdEvent.Paid(AdRevenue(5_000, "USD", "precise", "AdMob"))
     private val events = listOf(
         AdEvent.Loaded(), AdEvent.LoadFailed("no_fill"), AdEvent.Shown(), AdEvent.ShowFailed("ad_reused"),
-        AdEvent.Clicked(), AdEvent.Rewarded("coins", 1), paid, AdEvent.Closed(), AdEvent.SplashSkipped(NotShownReason.TIMEOUT),
+        AdEvent.Clicked(), AdEvent.Rewarded("coins", 1), paid, AdEvent.Closed(),
+        AdEvent.SplashSkipped(NotShownReason.TIMEOUT),
     )
 
     @Test
@@ -41,6 +42,7 @@ class AdEventTest {
         assertEquals(expected + ("error_code" to "no_fill"), eventParams(ad, AdEvent.LoadFailed("no_fill")))
         val skipped = eventParams(ad.copy(adUnitId = "", screen = null), AdEvent.SplashSkipped(NotShownReason.OFFLINE))
         assertEquals(mapOf("ad_type" to "banner", "ad_size" to "320x50", "reason" to "offline"), skipped)
-        assertEquals(100, eventParams(ad.copy(screen = "x".repeat(200)), AdEvent.Shown())["ad_screen"].toString().length)
+        val params = eventParams(ad.copy(screen = "x".repeat(200)), AdEvent.Shown())
+        assertEquals(100, params["ad_screen"].toString().length)
     }
 }

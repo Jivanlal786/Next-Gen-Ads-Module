@@ -69,7 +69,8 @@ class AdGuardTest {
     /** One interstitial was closed just now, then the user did [actions] and [seconds] went by. */
     private fun blockAfter(limits: AdLimits, actions: Int, seconds: Long): NotShownReason? {
         config = testConfig(limits = limits)
-        val state = AdsState(FakeStore(SavedAdsState(launches = 5)), time).apply { restore(SavedAdsState(launches = 5)) }
+        val saved = SavedAdsState(launches = 5)
+        val state = AdsState(FakeStore(saved), time).apply { restore(saved) }
         time.advance(AdGuard.LAUNCH_GRACE_MS)
         state.recordShown(AdFormat.INTERSTITIAL)
         state.recordFullScreenClosed()
@@ -116,7 +117,7 @@ class AdGuardTest {
         assertNull(guard.showBlock(AdFormat.REWARDED))
         time.advance(AdGuard.MIN_GAP_MS)
         assertNull(guard.showBlock(AdFormat.APP_OPEN))
-        assertEquals("the interstitial has its own gap", NotShownReason.TOO_SOON, guard.showBlock(AdFormat.INTERSTITIAL))
+        assertEquals("its own gap", NotShownReason.TOO_SOON, guard.showBlock(AdFormat.INTERSTITIAL))
     }
 
     @Test

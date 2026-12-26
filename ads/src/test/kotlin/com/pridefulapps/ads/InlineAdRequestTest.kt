@@ -14,7 +14,11 @@ class InlineAdRequestTest {
     private val time = FakeTime()
     private val state = AdsState(FakeStore(), time).apply { restore(FakeStore().load()) }
 
-    private fun formats(request: InlineAdRequest, collapsibleUsed: Boolean = false, vararg off: AdFormat): List<AdFormat> {
+    private fun formats(
+        request: InlineAdRequest,
+        collapsibleUsed: Boolean = false,
+        vararg off: AdFormat,
+    ): List<AdFormat> {
         val config = testConfig(ids = AdFormat.entries.associateWith { if (it in off) "" else AD_ID })
         return request.formatsToTry(AdGuard({ config }, state, { Readiness.READY }, time), collapsibleUsed)
     }

@@ -1,7 +1,10 @@
 package com.pridefulapps.ads.inline
 
+import android.app.Activity
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.pridefulapps.ads.AdFormat
 import com.pridefulapps.ads.BannerSize
+import com.pridefulapps.ads.R
 import com.pridefulapps.ads.config.AdSpot
 import com.pridefulapps.ads.policy.AdGuard
 
@@ -28,6 +31,13 @@ internal data class InlineAdRequest(
 
     /** Asks for a banner that doesn't exist. */
     val isImpossible get() = kind == InlineKind.BANNER_ONLY && !hasGoogleBanner
+
+    /** Zero until the first layout has shown how wide the banner can be. */
+    fun heightPx(activity: Activity, adSize: AdSize?): Int = when {
+        kind == InlineKind.NATIVE -> activity.resources.getDimensionPixelSize(R.dimen.ads_native_height)
+        !hasGoogleBanner -> activity.resources.getDimensionPixelSize(R.dimen.ads_native_banner_65_height)
+        else -> adSize?.getHeightInPixels(activity) ?: 0
+    }
 
     private fun spotFor(format: AdFormat): AdSpot =
         if (format == AdFormat.NATIVE || format == AdFormat.NATIVE_BANNER) nativeSpot else spot

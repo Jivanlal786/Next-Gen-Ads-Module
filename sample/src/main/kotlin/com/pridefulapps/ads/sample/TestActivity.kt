@@ -6,8 +6,6 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isEmpty
-import androidx.core.view.isGone
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,12 +17,10 @@ import com.pridefulapps.ads.DirectFullScreenAdManager
 import com.pridefulapps.ads.FullScreenAdManager
 import com.pridefulapps.ads.InterstitialAdManager
 import com.pridefulapps.ads.NativeAdManager
-import com.pridefulapps.ads.NotShownReason
 import com.pridefulapps.ads.RewardedAdManager
 import com.pridefulapps.ads.RewardedInterstitialAdManager
 import com.pridefulapps.ads.sample.databinding.ActivityTestBinding
 import com.pridefulapps.ads.sample.databinding.ViewTestFullScreenBinding
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Every ad type on one screen, with the result in words. It uses Google's test ads only, see SampleApp. */
@@ -45,7 +41,9 @@ class TestActivity : AppCompatActivity() {
         binding.clearLog.setOnClickListener { AdLog.clear() }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AdLog.lines.collect { binding.log.text = it.joinToString("\n").ifEmpty { getString(R.string.test_log_empty) } }
+                AdLog.lines.collect { lines ->
+                    binding.log.text = lines.joinToString("\n").ifEmpty { getString(R.string.test_log_empty) }
+                }
             }
         }
 
@@ -84,7 +82,7 @@ class TestActivity : AppCompatActivity() {
     private fun showBanner() {
         hasBanner = true
         val ids = ids()
-        val size = bannerSize()
+        val size = BANNER_SIZES[binding.bannerSizes.checkedChipId] ?: BannerSize.ADAPTIVE
         val container = binding.testBanner
         when (binding.bannerMethods.checkedChipId) {
             R.id.method_banner_only ->
@@ -105,28 +103,9 @@ class TestActivity : AppCompatActivity() {
     }
 
     private fun showState(isAsked: Boolean, container: FrameLayout, label: TextView) {
-        val density = resources.displayMetrics.density
-        val text = when {
-            !isAsked -> getString(R.string.test_state_none)
-            container.isGone -> getString(R.string.test_state_closed)
-            container.isEmpty() -> getString(R.string.test_state_waiting)
-            else -> getString(
-                R.string.test_state_shown,
-                (container.width / density).roundToInt(),
-                (container.height / density).roundToInt(),
-            )
-        }
+        val text = if (isAsked) container.describeAd() else getString(R.string.test_state_none)
         // Setting the same text again would start another layout pass.
         if (label.text.toString() != text) label.text = text
-    }
-
-    private fun bannerSize(): BannerSize = when (binding.bannerSizes.checkedChipId) {
-        R.id.size_collapsible -> BannerSize.COLLAPSIBLE
-        R.id.size_standard -> BannerSize.STANDARD
-        R.id.size_large -> BannerSize.LARGE
-        R.id.size_medium -> BannerSize.MEDIUM
-        R.id.size_native_65 -> BannerSize.NATIVE_BANNER_65
-        else -> BannerSize.ADAPTIVE
     }
 
     // endregion
@@ -151,7 +130,9 @@ class TestActivity : AppCompatActivity() {
         bindRow(row, title, RewardedInterstitialAdManager)
         row.show.setOnClickListener {
             val ids = ids()
-            RewardedInterstitialAdManager.show(this, rewardText, SCREEN, ids.adId, ids.fallbackAdId) { report(title, it) }
+            RewardedInterstitialAdManager.show(this, rewardText, SCREEN, ids.adId, ids.fallbackAdId) {
+                report(title, it)
+            }
         }
         row.loadAndShow.setOnClickListener {
             val ids = ids()
@@ -172,30 +153,8 @@ class TestActivity : AppCompatActivity() {
         }
     }
 
-    private fun report(@StringRes title: Int, result: AdResult) {
-        val text = when (result) {
-            AdResult.Closed -> getString(R.string.test_result_closed)
-            is AdResult.Rewarded -> getString(R.string.test_result_rewarded, result.amount, result.type)
-            is AdResult.NotShown -> getString(R.string.test_result_not_shown, result.reason.name, explain(result.reason))
-        }
-        AdLog.add("${getString(title)}: $text")
-    }
-
-    private fun explain(reason: NotShownReason): String = getString(
-        when (reason) {
-            NotShownReason.NOT_ENOUGH_ACTIONS -> R.string.test_reason_actions
-            NotShownReason.TOO_SOON -> R.string.test_reason_too_soon
-            NotShownReason.SESSION_LIMIT -> R.string.test_reason_session
-            NotShownReason.FIRST_LAUNCH -> R.string.test_reason_first_launch
-            NotShownReason.NOT_LOADED -> R.string.test_reason_not_loaded
-            NotShownReason.EMPTY_ID -> R.string.test_reason_empty_id
-            NotShownReason.NOT_READY -> R.string.test_reason_not_ready
-            NotShownReason.NO_CONSENT -> R.string.test_reason_no_consent
-            NotShownReason.PREMIUM -> R.string.test_reason_premium
-            NotShownReason.OFFLINE -> R.string.test_reason_offline
-            else -> R.string.test_reason_other
-        },
-    )
+    private fun report(@StringRes title: Int, result: AdResult) =
+        AdLog.add("${getString(title)}: ${describe(result)}")
 
     // endregion
 
@@ -210,5 +169,12 @@ class TestActivity : AppCompatActivity() {
         const val BROKEN_ID = "broken-id"
         const val HAS_BANNER = "has_banner"
         const val HAS_NATIVE = "has_native"
+        val BANNER_SIZES = mapOf(
+            R.id.size_collapsible to BannerSize.COLLAPSIBLE,
+            R.id.size_standard to BannerSize.STANDARD,
+            R.id.size_large to BannerSize.LARGE,
+            R.id.size_medium to BannerSize.MEDIUM,
+            R.id.size_native_65 to BannerSize.NATIVE_BANNER_65,
+        )
     }
 }

@@ -33,7 +33,8 @@ data class AdIds(
  * differ: a missing one uses the common ID from [ids], an empty one turns the ad off on that screen only.
  * @param nativeReloadOnClick loads a new native ad or native banner after a click, once the user is back.
  * Remote Config can change it.
- * @param maxAdContentRating the highest rating an ad may have. Set it to the content rating of your app in Play Console.
+ * @param maxAdContentRating the highest rating an ad may have. Set it to the content rating of your app in Play
+ * Console.
  * @param ageTreatment for users you know to be children or teens. It alone does not make an app ready for Google
  * Play's Families program.
  * @param ownPackages extra packages whose Activities belong to your app. Your Application class and application ID are

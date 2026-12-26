@@ -94,12 +94,15 @@ internal class SplashFlow<S : Any>(
     private fun proceed(run: Run) {
         if (run.isOver || run.isAdStep || !run.isConsentDone) return
         val block = guard.commonBlock()
-        // Nothing in Remote Config can change these two, so there is nothing to wait for.
-        if (block == NotShownReason.PREMIUM || block == NotShownReason.NO_CONSENT) {
-            return finish(run, AdResult.NotShown(block))
+        when {
+            // Nothing in Remote Config can change these two, so there is nothing to wait for.
+            block == NotShownReason.PREMIUM || block == NotShownReason.NO_CONSENT ->
+                finish(run, AdResult.NotShown(block))
+            run.isConfigDone -> showAd(run)
         }
-        if (!run.isConfigDone) return
+    }
 
+    private fun showAd(run: Run) {
         val format = config().splashAdFormat
         // Read only now, because the app may take its IDs from Remote Config too.
         run.spot = run.call.ids().spotFor(format, run.call.screen)
@@ -107,7 +110,9 @@ internal class SplashFlow<S : Any>(
         stopClock(run)
         run.isAdStep = true
         engine.start(
-            FullScreenCall(format, run.hostId, waitForLoad = true, run.spot, timeLimitMs = run.leftMs) { finish(run, it) },
+            FullScreenCall(format, run.hostId, waitForLoad = true, run.spot, timeLimitMs = run.leftMs) {
+                finish(run, it)
+            },
         )
     }
 

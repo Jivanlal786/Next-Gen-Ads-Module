@@ -23,8 +23,9 @@ internal data class AdsConfig(
     val splashAdFormat: AdFormat = AdFormat.APP_OPEN,
 ) {
     /**
-     * The one place that decides which IDs a call uses, in the order to try them. Null means no ad, because the first ID is
-     * empty on purpose. The list is empty when a wrong ID was passed and there is no other, which counts as a failed load.
+     * The one place that decides which IDs a call uses, in the order to try them. Null means no ad, because the first
+     * ID is empty on purpose. The list is empty when a wrong ID was passed and there is no other, which counts as a
+     * failed load.
      *
      * A passed ID decides alone, so nothing in here can replace it or switch it off.
      */
@@ -42,9 +43,8 @@ internal data class AdsConfig(
 
     /** The ID for a call without one. "" means no ad. */
     fun idFor(format: AdFormat, screen: String? = null): String {
-        remoteScreenIds.find(screen, format)?.let { return it }
-        if (format in remotelyOff) return ""
-        return screenIds.find(screen, format) ?: ids[format].orEmpty()
+        val commonId = if (format in remotelyOff) "" else screenIds.find(screen, format) ?: ids[format].orEmpty()
+        return remoteScreenIds.find(screen, format) ?: commonId
     }
 
     private fun String.orTestId(format: AdFormat): String = if (useTestIds) TestAdIds.forFormat(format) else this
@@ -68,11 +68,22 @@ data class AdLimits(
     val loadTimeoutSeconds: Int = 8,
     val appOpenMinAwaySeconds: Int = 30,
 ) {
+    internal val interstitialGapMs get() = interstitialGapSeconds * SECOND_MS
+    internal val loadTimeoutMs get() = loadTimeoutSeconds * SECOND_MS
+    internal val appOpenMinAwayMs get() = appOpenMinAwaySeconds * SECOND_MS
+
+    /** Keeps a typing mistake in Remote Config from flooding users with ads or making them wait for minutes. */
     internal fun clamped() = AdLimits(
-        interstitialEveryActions = interstitialEveryActions.coerceIn(0, 50),
-        interstitialGapSeconds = interstitialGapSeconds.coerceIn(0, 3_600),
-        interstitialSessionLimit = interstitialSessionLimit.coerceIn(0, 50),
-        loadTimeoutSeconds = loadTimeoutSeconds.coerceIn(3, 15),
-        appOpenMinAwaySeconds = appOpenMinAwaySeconds.coerceIn(0, 3_600),
+        interstitialEveryActions = interstitialEveryActions.coerceIn(0, MAX_COUNT),
+        interstitialGapSeconds = interstitialGapSeconds.coerceIn(0, HOUR_SECONDS),
+        interstitialSessionLimit = interstitialSessionLimit.coerceIn(0, MAX_COUNT),
+        loadTimeoutSeconds = loadTimeoutSeconds.coerceIn(MIN_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS),
+        appOpenMinAwaySeconds = appOpenMinAwaySeconds.coerceIn(0, HOUR_SECONDS),
     )
 }
+
+private const val SECOND_MS = 1_000L
+private const val MAX_COUNT = 50
+private const val HOUR_SECONDS = 3_600
+private const val MIN_TIMEOUT_SECONDS = 3
+private const val MAX_TIMEOUT_SECONDS = 15

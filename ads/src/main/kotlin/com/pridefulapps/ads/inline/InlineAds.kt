@@ -1,6 +1,5 @@
 package com.pridefulapps.ads.inline
 
-import android.app.Activity
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
@@ -22,14 +21,6 @@ import com.pridefulapps.ads.core.MainThread
 import com.pridefulapps.ads.core.isNoAds
 import kotlinx.coroutines.launch
 
-/** Where an ad goes. [owner] is the Activity, or the view of a Fragment. */
-internal class InlinePlace(
-    val activity: Activity,
-    val container: FrameLayout,
-    val owner: LifecycleOwner,
-    val isSkipped: () -> Boolean,
-)
-
 /** Keeps banners and native ads through rotation and theme change, and destroys them with the screen. */
 internal class InlineAdsViewModel : ViewModel() {
 
@@ -47,7 +38,8 @@ internal class InlineAdsViewModel : ViewModel() {
         // A recycled row still holds the ad of the row it was before.
         slots.all.forEach { if (it !== slot) it.detachFrom(place.container) }
         slot.attach(place)
-        if (place.owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) slot.onAccess(core.inlineAccess.value)
+        val isStarted = place.owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        if (isStarted) slot.onAccess(core.inlineAccess.value)
     }
 
     /** Once per view, no matter how many ads or list rows it has. */
@@ -105,7 +97,7 @@ internal fun showInlineAd(
     loader: InlineAdLoader,
     rowKey: String? = null,
 ) = MainThread.run {
-    show(activity, InlineTarget(activity, container, request, loader, rowKey), activity) { core -> core.hidesAds(activity) }
+    show(activity, InlineTarget(activity, container, request, loader, rowKey), activity) { it.hidesAds(activity) }
 }
 
 internal fun showInlineAd(
@@ -120,7 +112,7 @@ internal fun showInlineAd(
     if (activity != null && viewOwner != null) {
         // Other Fragments of the Activity don't matter here, only this one and the ones around it.
         show(fragment, InlineTarget(activity, container, request, loader, rowKey), viewOwner) { core ->
-            fragment.isNoAds() || core.isCovered(activity)
+            fragment.isNoAds() || core.appOpenReturn.isCovered(activity)
         }
     }
 }

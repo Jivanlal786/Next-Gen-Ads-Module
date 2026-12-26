@@ -32,7 +32,7 @@ object AppOpenAdManager : DirectFullScreenAdManager(AdFormat.APP_OPEN) {
 
     /** For trips out of the app that you start in another way than [openLink], [openOutside] or [launchOutside]. */
     fun skipNextReturn() = MainThread.run {
-        Ads.withCore("AppOpenAdManager.skipNextReturn") { it.state.skipNextAppOpen() }
+        Ads.withCore("AppOpenAdManager.skipNextReturn") { it.state.returnSkip.skipNext() }
     }
 
     override fun source(errors: AdsErrors, clock: AdClock): FullScreenAdSource<Activity> = SdkFullScreenSource(

@@ -61,7 +61,9 @@ class AdsConfigParserTest {
     @Test
     fun `status accepts the usual spellings and ignores nonsense`() {
         listOf(false, "false", "OFF", 0).forEach { assertFalse("$it", parser.parse(mapOf("status" to it)).enabled) }
-        listOf(true, "True", "on", 1, "flase", null).forEach { assertTrue("$it", parser.parse(mapOf("status" to it)).enabled) }
+        listOf(true, "True", "on", 1, "flase", null).forEach {
+            assertTrue("$it", parser.parse(mapOf("status" to it)).enabled)
+        }
     }
 
     @Test

@@ -23,8 +23,10 @@ internal class CoroutineAdScheduler(private val scope: CoroutineScope) : AdSched
     }
 }
 
+private const val MAX_JITTER_MS = 500L
+
 /** Retries for single loads. Google's preloaders and banner refresh have their own. */
-internal class RetryPolicy(private val jitterMs: () -> Long = { Random.nextLong(500) }) {
+internal class RetryPolicy(private val jitterMs: () -> Long = { Random.nextLong(MAX_JITTER_MS) }) {
 
     /** Delay before the next try, or null to give up. [attempt] is 0 for the first failure. */
     fun delayFor(attempt: Int, error: AdLoadError): Long? =
