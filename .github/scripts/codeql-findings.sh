@@ -24,4 +24,4 @@ serious=$(grep -E '^(error|warning|security) ' <<<"$own" || true)
   echo "${all:-Nothing found.}"
   echo '```'
 } | tee -a "$GITHUB_STEP_SUMMARY"
-[ -z "$serious" ]
+[[ -z "$serious" ]]

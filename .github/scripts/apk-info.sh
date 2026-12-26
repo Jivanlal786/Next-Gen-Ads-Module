@@ -3,7 +3,7 @@
 set -euo pipefail
 
 apk=$1
-[ -s "$apk" ] || { echo "No APK at $apk" >&2; exit 1; }
+[[ -s "$apk" ]] || { echo "No APK at $apk" >&2; exit 1; }
 
 tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
 badging=$("$tools/aapt2" dump badging "$apk")

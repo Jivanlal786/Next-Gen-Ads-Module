@@ -79,7 +79,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          if [ -n "$SNYK_TOKEN" ]; then
+          if [[ -n "$SNYK_TOKEN" ]]; then
             echo "snyk=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice title=Snyk did not run::There is no SNYK_TOKEN secret for this run. The README says how to add it."

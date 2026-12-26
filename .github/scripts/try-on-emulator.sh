@@ -7,21 +7,40 @@ api=$2
 app=com.pridefulapps.ads.sample
 out=emulator-output
 mkdir -p "$out"
+# The tool that makes the emulator and the one that starts it must look in the same place.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 image=$(sdkmanager --list 2>/dev/null | grep -oE "system-images;android-$api(\.0)?;google_apis(_ps16k)?;x86_64" | sort -u | head -n 1)
-[ -n "$image" ] || { echo "There is no emulator image for API $api" >&2; exit 1; }
+[[ -n "$image" ]] || { echo "There is no emulator image for API $api" >&2; exit 1; }
 echo "Image: $image"
 yes 2>/dev/null | sdkmanager --install emulator platform-tools "$image" >/dev/null || true
 echo no | avdmanager create avd --force --name ci --package "$image" --device pixel_5
 
 emulator -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >"$out/emulator.txt" 2>&1 &
 emulator_pid=$!
-trap 'adb logcat -d >"$out/logcat.txt" 2>/dev/null || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+finish() {
+  adb logcat -d >"$out/logcat.txt" 2>/dev/null || true
+  kill "$emulator_pid" 2>/dev/null || true
+}
+trap finish EXIT
 
-timeout 600 adb wait-for-device
-timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+for _ in $(seq 1 200); do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then
+    echo "The emulator stopped:" >&2
+    tail -n 40 "$out/emulator.txt" >&2
+    exit 1
+  fi
+  if [[ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+    booted=yes
+    break
+  fi
+  sleep 3
+done
+[[ "${booted:-}" == yes ]] || { tail -n 40 "$out/emulator.txt" >&2; echo "The emulator did not start in time" >&2; exit 1; }
+echo "Android $(adb shell getprop ro.build.version.release | tr -d '\r') is up"
 adb shell settings put global window_animation_scale 0
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c || true
@@ -51,7 +70,7 @@ tap() {
   for _ in $(seq 1 20); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     bounds=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -i "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | head -n 4 | xargs || true)
-    if [ -n "$bounds" ]; then
+    if [[ -n "$bounds" ]]; then
       # shellcheck disable=SC2086
       set -- $bounds
       adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
