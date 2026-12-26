@@ -7,12 +7,16 @@ on:
   schedule:
     - cron: '30 3 * * 1'
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      SNYK_TOKEN:
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: security-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -85,9 +89,9 @@ jobs:
 
       - name: Check that the lock files match the build
         run: |
-          ./gradlew --quiet --no-configuration-cache :ads:dependencies :sample:dependencies --write-locks > /dev/null
+          ./gradlew --quiet --no-configuration-cache :dependencies :ads:dependencies :sample:dependencies --write-locks > /dev/null
           git add --intent-to-add .
-          git diff --exit-code -- ads/gradle.lockfile sample/gradle.lockfile
+          git diff --exit-code -- '*gradle.lockfile'
 
       # The lock files name every library in the app, also the ones that other libraries bring along.
       - name: Scan the libraries of the module and the sample

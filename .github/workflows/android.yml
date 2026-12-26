@@ -2,15 +2,21 @@ name: Android CI
 
 on:
   push:
+    # Tags belong to the Release workflow, which calls this one.
+    branches: ['**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: false
 
 permissions:
   contents: read
 
 # A newer push to the same branch makes the older run useless.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: android-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

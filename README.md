@@ -33,9 +33,10 @@ InterstitialAdManager.loadAndShow(this) { openNext() }              // interstit
 12. [Mediation](#mediation)
 13. [How to test](#how-to-test)
 14. [Pipeline: checks, tests and APK on every push](#pipeline)
-15. [SonarQube](#sonarqube)
-16. [Snyk and CodeRabbit](#snyk-and-coderabbit)
-17. [Known limits](#known-limits)
+15. [How to release a version](#how-to-release-a-version)
+16. [SonarQube](#sonarqube)
+17. [Snyk and CodeRabbit](#snyk-and-coderabbit)
+18. [Known limits](#known-limits)
 
 ## What you get
 
@@ -639,8 +640,13 @@ configurations.configureEach {
 
 ## Pipeline
 
-GitHub checks every push and pull request. You can also start a run by hand under **Actions** > pick the workflow >
-**Run workflow**.
+```
+push or pull request  ->  Android CI + Security  ->  test APK to download
+change is on main     ->  Release                ->  a version with library, APK and checksums on GitHub
+```
+
+GitHub checks every push and pull request by itself. You can also start a run by hand under **Actions** > pick the
+workflow > **Run workflow**.
 
 **Android CI** (`.github/workflows/android.yml`):
 
@@ -649,7 +655,7 @@ GitHub checks every push and pull request. You can also start a run by hand unde
 3. Detekt, which checks the Kotlin code
 4. unit tests with coverage
 5. builds the debug APK, and next to it an unsigned release build to prove that R8 works
-6. SonarQube, once you have [set it up](#sonarqube)
+6. [SonarQube](#sonarqube), on pull requests and on `main`
 7. installs the APK on an Android 8.0 emulator and one with the target version, opens the test screen, rotates it, leaves the
    app and comes back. A crash makes the run red.
 
@@ -657,11 +663,12 @@ GitHub checks every push and pull request. You can also start a run by hand unde
 
 - **CodeQL** looks for security problems. The results are under **Security** > **Code scanning**.
 - **OSV-Scanner**, a free tool from Google, looks for libraries with known security problems. It needs no account. It reads
-  the two `gradle.lockfile` files, which name every library in the app, also the ones that other libraries bring along.
+  the `gradle.lockfile` files in `ads` and `sample`, which name every library in the app, also the ones that other
+  libraries bring along.
 - **Snyk** does the same with its own database, once you have [set it up](#snyk-and-coderabbit).
 
 **After you change a library version**, update the lock files, or the build stops and says so:
-`./gradlew :ads:dependencies :sample:dependencies --write-locks`
+`./gradlew :dependencies :ads:dependencies :sample:dependencies --write-locks`
 
 **Get the APK:** open **Actions** > **Android CI**, tap the newest green run, and download `sample-debug-apk` at the bottom.
 You must be signed in to GitHub. Unzip it and install the APK on your phone. The run page also shows its application ID,
@@ -674,32 +681,61 @@ The build needs no secrets and no `google-services.json`. Without that file the 
 sends no Firebase events. To see real events, put your own `google-services.json` in `sample/` on your computer. Its package
 must be `com.pridefulapps.ads.sample`. Git ignores the file, so it doesn't end up in this public repo.
 
+**Protect `main`:** in **Settings** > **Branches**, add a rule for `main` that asks for a pull request and these checks:
+
+- `Build, lint, Detekt and tests`
+- `Release build with R8, unsigned`
+- `Install and start on Android API 26`
+- `Install and start on Android API 37`
+- `CodeQL (java-kotlin)`
+- `CodeQL (actions)`
+- `Known problems in libraries (OSV)`
+- `SonarCloud Code Analysis`
+
 **Two tools are behind Kotlin 2.5.** Only a pre-release of Detekt 2 reads it, so the pipeline uses that. CodeQL can't read it
 yet, so the CodeQL scan compiles the same code with Kotlin 2.4.21. The app itself is always built with 2.5.
+
+## How to release a version
+
+A release puts three files on the **Releases** page of this repo: the library (`.aar`), the sample APK for testing and
+`SHA256SUMS.txt`. The notes come from `CHANGELOG.md`.
+
+1. On a branch, set the new `adsVersion` in `gradle.properties` and write what changed under `## <version>` in
+   `CHANGELOG.md`. Bring it into `main` with a pull request.
+2. Wait until **Android CI** is green on `main`.
+3. Open **Actions** > **Release** > **Run workflow**, tick **Publish the version** and start it. Pushing the tag `v<version>`
+   does the same.
+
+It runs all checks again on that commit and publishes only when they pass. It stops when the commit is not on `main`, the tag
+and `adsVersion` differ, the notes are missing, or the version is already out. Without the tick it is a rehearsal: everything
+runs, and the files are only at the bottom of the run page as `release-files`.
+
+Pick the number like this: `1.0.1` for a fix, `1.1.0` for something new, `2.0.0` when apps have to change their code.
+
+An `.aar` doesn't bring its libraries along. An app that uses the file instead of the `ads` folder must add the ones under
+`dependencies` in `ads/build.gradle.kts` itself.
 
 ## SonarQube
 
 SonarQube Cloud looks for bugs, security problems, copied code and hard-to-read code. It is free for public repos.
 
-It is connected to this repo and checks every pull request and the default branch by itself (Automatic Analysis). The result
-is on the pull request as **SonarCloud Code Analysis**. This way it can't see the test coverage, or what Detekt and Android
-lint found.
+The pipeline runs it on pull requests and on `main`, and sends it the test coverage and what Detekt and Android lint found.
+The result is on the pull request as **SonarCloud Code Analysis**. A failed quality gate makes the run red. It doesn't run on
+pull requests from forks.
 
-To add those, let the pipeline run it. Until then its step in the pipeline is skipped and says so.
+It needs two things, for example after a token has expired:
 
-1. Sign in at [sonarcloud.io](https://sonarcloud.io) with your GitHub account and open the project `Next-Gen-Ads-Module`.
-2. Open **Administration** > **Analysis Method** and turn **Automatic Analysis** off. Both at once don't work.
-3. Open **My account** > **Access Tokens** > **Personal Tokens** and create a token.
-4. In this GitHub repo, open **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name it
-   `SONAR_TOKEN` and paste the token there. Never put it in a file.
+1. **The token:** at [sonarcloud.io](https://sonarcloud.io), open **My account** > **Access Tokens** > **Personal Tokens** and
+   create one. In this GitHub repo, open **Settings** > **Secrets and variables** > **Actions** and save it as `SONAR_TOKEN`.
+   Never put it in a file. Without it the step is skipped and the run says so.
+2. **Automatic Analysis off:** in the SonarQube project under **Administration** > **Analysis Method**. Both at once don't work.
 
-The organization `jivanlal786` and the project `Jivanlal786_Next-Gen-Ads-Module` are set in `build.gradle.kts`. The step
-doesn't run on pull requests from forks. A failed quality gate makes the run red.
+The organization `jivanlal786` and the project `Jivanlal786_Next-Gen-Ads-Module` are set in `build.gradle.kts`.
 
 ## Snyk and CodeRabbit
 
 **Snyk:** sign in at [snyk.io](https://snyk.io) with GitHub, open your account settings and copy the API token. Save it in this
-repo as the secret `SNYK_TOKEN`, the same way as in step 4 above. Until then the scan is skipped and the run says so.
+repo as the secret `SNYK_TOKEN`, the same way as the SonarQube token. Until then the scan is skipped and the run says so.
 
 **CodeRabbit** reviews pull requests with AI. Install its app from the
 [GitHub Marketplace](https://github.com/marketplace/coderabbitai) for this repo. It needs no file or secret here. Check its

@@ -1,11 +1,14 @@
 import org.sonarqube.gradle.SonarExtension
 
 buildscript {
+    // Only the CodeQL scan asks for another Kotlin version, so the lock files don't fit it.
+    val codeQlKotlin = providers.gradleProperty("codeqlKotlin").orNull
     dependencies {
-        // AGP has Kotlin built in; this picks the Kotlin version. Only the CodeQL scan asks for another one.
-        val kotlinVersion = providers.gradleProperty("codeqlKotlin").getOrElse(libs.versions.kotlin.get())
+        // AGP has Kotlin built in; this picks the Kotlin version.
+        val kotlinVersion = codeQlKotlin ?: libs.versions.kotlin.get()
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin") { version { strictly(kotlinVersion) } }
     }
+    if (codeQlKotlin == null) configurations.classpath { resolutionStrategy.activateDependencyLocking() }
 }
 
 plugins {
@@ -27,9 +30,13 @@ sonar {
     }
 }
 
+// The lock files hold the exact version of every library and build plugin, also of those that others bring along.
+// After a version change run: ./gradlew :dependencies :ads:dependencies :sample:dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 subprojects {
-    // The exact version of every library in the app, also of those that others bring along. After a version change run
-    // ./gradlew :ads:dependencies :sample:dependencies --write-locks
     val isCodeQlBuild = providers.gradleProperty("codeqlKotlin").isPresent
     configurations.matching { it.name == "debugRuntimeClasspath" || it.name == "releaseRuntimeClasspath" }.configureEach {
         if (!isCodeQlBuild) resolutionStrategy.activateDependencyLocking()
