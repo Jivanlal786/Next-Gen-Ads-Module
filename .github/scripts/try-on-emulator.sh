@@ -46,25 +46,42 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c || true
 
+# Reads the words on the screen into ui.xml. Without a new file the last screen must not pass for this one.
+read_screen() {
+  for _ in 1 2 3; do
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb shell cat /sdcard/ui.xml >"$out/ui.xml" 2>/dev/null || true
+    if grep -q "<node" "$out/ui.xml"; then return 0; fi
+    sleep 2
+  done
+  echo "The screen could not be read" >&2
+  return 1
+}
+
 # A picture for people, and the words on the screen for the log.
 shot() {
   adb exec-out screencap -p >"$out/$1.png"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  read_screen
   echo "--- Screen $1"
-  adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE ' text="[^"]+"' | sed -E 's/^ text="(.*)"$/\1/; s/&#10;/\n/g' | tee "$out/$1.txt" || true
+  grep -oE ' text="[^"]+"' "$out/ui.xml" | sed -E 's/^ text="(.*)"$/\1/; s/&#10;/\n/g' | tee "$out/$1.txt" || true
 }
 
 # How often the app's own log on that screen has the given line.
 count() { grep -c "$2" "$out/$1.txt" || true; }
 
+# Looks at the app's own process only. The tool that reads the screen is another one, and on Android 17 it crashes at times.
 check() {
+  local pid
   adb logcat -d >"$out/logcat.txt"
-  if grep -E "FATAL EXCEPTION|ANR in $app|Fatal signal" "$out/logcat.txt"; then
-    grep -A 40 "FATAL EXCEPTION" "$out/logcat.txt" | head -n 80 || true
+  if grep -E "Process: $app|ANR in $app|>>> $app" "$out/logcat.txt"; then
+    grep -B 2 -A 40 "Process: $app" "$out/logcat.txt" | head -n 80 || true
     echo "The app crashed: $1" >&2
     exit 1
   fi
-  adb shell pidof "$app" >/dev/null || { echo "The app is not running: $1" >&2; exit 1; }
+  pid=$(adb shell pidof "$app" | tr -d '\r' || true)
+  [[ -n "$pid" ]] || { echo "The app is not running: $1" >&2; exit 1; }
+  [[ "$pid" == "${first_pid:=$pid}" ]] || { echo "The app died and started again: $1" >&2; exit 1; }
   echo "OK: $1"
 }
 
@@ -72,8 +89,8 @@ check() {
 tap() {
   local bounds
   for _ in $(seq 1 20); do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-    bounds=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -i "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | head -n 4 | xargs || true)
+    read_screen || continue
+    bounds=$(tr '>' '\n' <"$out/ui.xml" | grep -i "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | head -n 4 | xargs || true)
     if [[ -n "$bounds" ]]; then
       # shellcheck disable=SC2086
       set -- $bounds
@@ -107,6 +124,7 @@ adb shell settings put system user_rotation 1
 sleep 6
 shot 4-rotated
 check "rotated"
+[[ "$(count 3-banner "On screen")" == "$(count 4-rotated "On screen")" ]] || { echo "The banner is gone after the rotation" >&2; exit 1; }
 if [[ "$(count 4-rotated "ads_load: banner")" -gt "$loads" ]]; then
   echo "The banner was loaded again after the rotation" >&2
   exit 1
