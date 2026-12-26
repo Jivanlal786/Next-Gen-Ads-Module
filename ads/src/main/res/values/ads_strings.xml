@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google's test app ID. Put a string with this name and your own app ID in the app module; it wins over this one. -->
+    <string name="ads_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+
+    <string name="ads_badge">Ad</string>
+    <string name="ads_icon_description">Advertiser logo</string>
+    <string name="ads_loading">Loading ad…</string>
+    <string name="ads_loading_cancel">Cancel</string>
+    <string name="ads_welcome_back">Welcome back</string>
+    <string name="ads_intro_skip">No thanks</string>
+    <plurals name="ads_intro_countdown">
+        <item quantity="one">The ad starts in %d second</item>
+        <item quantity="other">The ad starts in %d seconds</item>
+    </plurals>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="ads_space_tiny">4dp</dimen>
+    <dimen name="ads_space_small">8dp</dimen>
+    <dimen name="ads_space_medium">12dp</dimen>
+    <dimen name="ads_space_large">24dp</dimen>
+    <dimen name="ads_ad_choices_space">24dp</dimen>
+    <dimen name="ads_badge_min">16dp</dimen>
+    <dimen name="ads_badge_padding">4dp</dimen>
+    <dimen name="ads_icon_small">36dp</dimen>
+    <dimen name="ads_icon_medium">48dp</dimen>
+    <dimen name="ads_button_small">36dp</dimen>
+    <dimen name="ads_button_medium">40dp</dimen>
+    <dimen name="ads_button_width">96dp</dimen>
+    <dimen name="ads_button_inset">0dp</dimen>
+    <dimen name="ads_headline_height">40dp</dimen>
+    <dimen name="ads_media_min">120dp</dimen>
+    <dimen name="ads_native_height">280dp</dimen>
+    <dimen name="ads_native_banner_65_height">65dp</dimen>
+    <!-- In dp, so text can always shrink into its place, also with the largest font setting. -->
+    <dimen name="ads_text_smallest">9dp</dimen>
+    <dimen name="ads_text_min">10sp</dimen>
+    <dimen name="ads_text_small">11sp</dimen>
+    <dimen name="ads_text_button">12sp</dimen>
+    <dimen name="ads_text_body">14sp</dimen>
+    <dimen name="ads_text_title">16sp</dimen>
+</resources>

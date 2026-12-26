@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 50 to 89 dp high. The end padding is room for the AdChoices icon. -->
+<com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainerLow">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ads_space_small"
+        android:paddingEnd="@dimen/ads_ad_choices_space">
+
+        <ImageView
+            android:id="@+id/ads_icon"
+            android:layout_width="@dimen/ads_icon_small"
+            android:layout_height="@dimen/ads_icon_small"
+            android:layout_marginEnd="@dimen/ads_space_small"
+            android:contentDescription="@string/ads_icon_description"
+            android:scaleType="fitCenter" />
+
+        <include
+            android:id="@+id/ads_badge"
+            layout="@layout/ads_badge" />
+
+        <TextView
+            android:id="@+id/ads_headline"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="@dimen/ads_space_small"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="@dimen/ads_text_body"
+            android:autoSizeMinTextSize="@dimen/ads_text_min"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:maxLines="2"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="A headline of the advertiser" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ads_call_to_action"
+            style="@style/Widget.PridefulAds.CallToAction"
+            android:layout_width="@dimen/ads_button_width"
+            android:layout_height="@dimen/ads_button_small"
+            tools:text="Install" />
+    </LinearLayout>
+</com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView>
