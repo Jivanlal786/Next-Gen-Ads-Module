@@ -71,6 +71,10 @@ jobs:
   files:
     name: Build the release files
     needs: [version, checks, security]
+    # A rehearsal goes on after a red check, to show all problems at once. A real release stops there.
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' && (needs.version.outputs.publish != 'true'
+      || (needs.checks.result == 'success' && needs.security.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -112,8 +116,8 @@ jobs:
 
   publish:
     name: Publish on GitHub
-    needs: [version, files]
-    if: ${{ needs.version.outputs.publish == 'true' }}
+    needs: [version, checks, security, files]
+    if: ${{ success() && needs.version.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The only job that may change something in the repo.

@@ -8,6 +8,11 @@ if (file("google-services.json").exists()) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
 }
 
+// The app holds every library of the project, so its lock file sits in the root, where scanners look for one.
+dependencyLocking {
+    lockFile = rootProject.file("gradle.lockfile")
+}
+
 android {
     namespace = "com.pridefulapps.ads.sample"
     compileSdk = 37

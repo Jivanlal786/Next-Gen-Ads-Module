@@ -89,7 +89,7 @@ jobs:
 
       - name: Check that the lock files match the build
         run: |
-          ./gradlew --quiet --no-configuration-cache :dependencies :ads:dependencies :sample:dependencies --write-locks > /dev/null
+          ./gradlew --quiet --no-configuration-cache :ads:dependencies :sample:dependencies --write-locks > /dev/null
           git add --intent-to-add .
           git diff --exit-code -- '*gradle.lockfile'
 
@@ -100,7 +100,7 @@ jobs:
         with:
           scan-args: |-
             --lockfile=ads/gradle.lockfile
-            --lockfile=sample/gradle.lockfile
+            --lockfile=gradle.lockfile
 
   # Secrets can't be read in an "if", and pull requests from forks don't get them.
   tokens:

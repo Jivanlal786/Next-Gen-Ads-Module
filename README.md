@@ -11,7 +11,7 @@ BannerAdManager.show(this, binding.bannerContainer)                 // banner
 InterstitialAdManager.loadAndShow(this) { openNext() }              // interstitial
 ```
 
-> **State of the project:** the logic is covered by 172 unit tests, and the pipeline builds the sample app and tries it on
+> **State of the project:** the logic is covered by 175 unit tests, and the pipeline builds the sample app and tries it on
 > Android 8.0 and 17 emulators. Nobody has tried it on a real phone yet. See [Known limits](#known-limits).
 
 ## Contents
@@ -663,12 +663,12 @@ workflow > **Run workflow**.
 
 - **CodeQL** looks for security problems. The results are under **Security** > **Code scanning**.
 - **OSV-Scanner**, a free tool from Google, looks for libraries with known security problems. It needs no account. It reads
-  the `gradle.lockfile` files in `ads` and `sample`, which name every library in the app, also the ones that other
+  the two `gradle.lockfile` files, one for the app and one in `ads`, which name every library in the app, also the ones that other
   libraries bring along.
 - **Snyk** does the same with its own database, once you have [set it up](#snyk-and-coderabbit).
 
 **After you change a library version**, update the lock files, or the build stops and says so:
-`./gradlew :dependencies :ads:dependencies :sample:dependencies --write-locks`
+`./gradlew :ads:dependencies :sample:dependencies --write-locks`
 
 **Get the APK:** open **Actions** > **Android CI**, tap the newest green run, and download `sample-debug-apk` at the bottom.
 You must be signed in to GitHub. Unzip it and install the APK on your phone. The run page also shows its application ID,
