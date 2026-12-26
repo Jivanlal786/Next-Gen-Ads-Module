@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="ad_gap">16dp</dimen>
+    <!-- The size Android gives the launch icon, so it doesn't jump when the Activity takes over. -->
+    <dimen name="splash_icon_size">288dp</dimen>
+    <dimen name="splash_progress_margin">64dp</dimen>
+    <dimen name="test_log_height">160dp</dimen>
+    <dimen name="test_button_gap">8dp</dimen>
+</resources>

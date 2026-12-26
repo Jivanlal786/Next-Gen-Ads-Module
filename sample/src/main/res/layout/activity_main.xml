@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/test_all"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/test_all" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/interstitial_preloaded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/interstitial_preloaded" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/interstitial_load"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/interstitial_load" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rewarded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rewarded" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rewarded_interstitial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rewarded_interstitial" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/banners"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/banners" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tabs" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/list_ads"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/list_ads" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/link"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/link" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/premium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/premium" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/theme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/theme" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/privacy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/banner_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ad_gap" />
+</LinearLayout>
