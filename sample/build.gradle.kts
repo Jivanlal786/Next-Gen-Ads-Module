@@ -26,6 +26,9 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
+    lint {
+        textReport = true
+    }
     buildFeatures {
         viewBinding = true
     }

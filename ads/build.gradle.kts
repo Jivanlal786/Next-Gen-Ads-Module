@@ -15,6 +15,9 @@ android {
             enableUnitTestCoverage = true
         }
     }
+    lint {
+        textReport = true
+    }
     buildFeatures {
         viewBinding = true
     }

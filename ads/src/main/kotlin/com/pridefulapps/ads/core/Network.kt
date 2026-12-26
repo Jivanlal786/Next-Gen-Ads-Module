@@ -1,6 +1,5 @@
 package com.pridefulapps.ads.core
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -10,8 +9,7 @@ internal class Network(private val context: Context, private val errors: AdsErro
 
     private var isCheckable = true
 
-    // ACCESS_NETWORK_STATE comes with Google's SDKs. An app that removes it just loses this shortcut.
-    @SuppressLint("MissingPermission")
+    /** An app that removes ACCESS_NETWORK_STATE just loses this shortcut. */
     fun isOnline(): Boolean {
         if (!isCheckable) return true
         val isOnline = errors.guard("Network check") {

@@ -18,6 +18,8 @@ jobs:
     name: Build, lint, Detekt and tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      apk: ${{ steps.apk.outputs.artifact-id }}
 
     steps:
       - uses: actions/checkout@v7
@@ -39,7 +41,11 @@ jobs:
       # Lint, Detekt and tests all run, so one push shows all problems at once.
       - name: Android lint
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        run: ./gradlew lintDebug
+        run: ./gradlew --continue lintDebug
+
+      - name: Show all lint findings
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: find . -name 'lint-results-debug.txt' -path '*/build/reports/*' -exec cat {} +
 
       - name: Detekt
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
@@ -50,16 +56,22 @@ jobs:
         run: ./gradlew testDebugUnitTest :ads:createDebugUnitTestCoverageReport
 
       - name: Build the sample APK
+        id: debug-apk
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: ./gradlew :sample:assembleDebug
 
       # The release build is unsigned. It proves that the shrinker (R8) works with the module.
       - name: Build the release variant without signing
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: ./gradlew :sample:assembleRelease
 
       - name: Check the APK
+        if: ${{ !cancelled() && steps.debug-apk.outcome == 'success' }}
         run: .github/scripts/apk-info.sh sample/build/outputs/apk/debug/sample-debug.apk | tee -a "$GITHUB_STEP_SUMMARY" apk-info.md
 
       - name: Upload the sample APK
+        id: apk
+        if: ${{ !cancelled() && steps.debug-apk.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: sample-debug-apk
@@ -102,6 +114,8 @@ jobs:
   install:
     name: Install and start on Android API ${{ matrix.api }}
     needs: build
+    # Also after a lint or Detekt finding, so one push shows all problems.
+    if: ${{ !cancelled() && needs.build.outputs.apk != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:

@@ -60,8 +60,12 @@ jobs:
           :ads:compileDebugKotlin :sample:compileDebugKotlin
 
       - uses: github/codeql-action/analyze@v4
+        id: analyze
         with:
           category: /language:${{ matrix.language }}
+
+      - name: Show the findings, and fail on any
+        run: .github/scripts/codeql-findings.sh "${{ steps.analyze.outputs.sarif-output }}"
 
   # Secrets can't be read in an "if", and pull requests from forks don't get them.
   tokens:

@@ -26,7 +26,13 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put system accelerometer_rotation 0
 adb logcat -c || true
 
-shot() { adb exec-out screencap -p >"$out/$1.png"; }
+# A picture for people, and the words on the screen for the log.
+shot() {
+  adb exec-out screencap -p >"$out/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  echo "--- Screen $1"
+  adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE ' text="[^"]+"' | sed -E 's/^ text="(.*)"$/\1/; s/&#10;/\n/g' || true
+}
 
 check() {
   adb logcat -d >"$out/logcat.txt"
