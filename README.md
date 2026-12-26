@@ -656,8 +656,8 @@ workflow > **Run workflow**.
 4. unit tests with coverage
 5. builds the debug APK, and next to it an unsigned release build to prove that R8 works
 6. [SonarQube](#sonarqube), on pull requests and on `main`
-7. installs the APK on an Android 8.0 emulator and one with the target version, opens the test screen, rotates it, leaves the
-   app and comes back. A crash makes the run red.
+7. installs the APK on an Android 8.0 emulator and one with the target version, opens the test screen, shows a banner, rotates,
+   leaves the app and comes back. A crash makes the run red, and so does a banner that loads again after the rotation.
 
 **Security** (`.github/workflows/security.yml`), also every Monday:
 
@@ -743,7 +743,7 @@ comments before you change code because of them.
 
 ## Known limits
 
-- No run on a real phone yet. The emulators open the test screen, load Google's test ads, rotate, leave and come back.
+- No run on a real phone yet. The emulators open the test screen, show a test banner, rotate, leave and come back.
 - Only a phone can prove these: how the layouts look with large fonts, the consent form, the splash screen with Back and
   Home, full-screen ads from tap to close, and that AdMob logs `ad_impression` by itself.
 - `setPremium()` is saved in plain settings on the device. Ask Play Billing on every start and call it again.

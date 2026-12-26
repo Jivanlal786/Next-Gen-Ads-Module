@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the APK on an emulator, opens the test screen, rotates it, leaves and comes back. Fails on any crash or ANR.
+# Installs the APK on an emulator, opens the test screen, shows a banner, rotates, leaves and comes back.
+# Fails on any crash or ANR, and when the rotation loads the banner again.
 set -euo pipefail
 
 apk=$1
@@ -50,8 +51,11 @@ shot() {
   adb exec-out screencap -p >"$out/$1.png"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   echo "--- Screen $1"
-  adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE ' text="[^"]+"' | sed -E 's/^ text="(.*)"$/\1/; s/&#10;/\n/g' || true
+  adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE ' text="[^"]+"' | sed -E 's/^ text="(.*)"$/\1/; s/&#10;/\n/g' | tee "$out/$1.txt" || true
 }
+
+# How often the app's own log on that screen has the given line.
+count() { grep -c "$2" "$out/$1.txt" || true; }
 
 check() {
   adb logcat -d >"$out/logcat.txt"
@@ -92,10 +96,21 @@ sleep 15
 shot 2-test-screen
 check "test screen opened"
 
+tap "Show this banner"
+sleep 12
+shot 3-banner
+check "banner asked for"
+loads=$(count 3-banner "ads_load: banner")
+[[ "$loads" -gt "$(count 2-test-screen "ads_load: banner")" ]] || echo "::warning::Google sent no test banner on API $api, so the rotation proves less"
+
 adb shell settings put system user_rotation 1
 sleep 6
-shot 3-rotated
+shot 4-rotated
 check "rotated"
+if [[ "$(count 4-rotated "ads_load: banner")" -gt "$loads" ]]; then
+  echo "The banner was loaded again after the rotation" >&2
+  exit 1
+fi
 adb shell settings put system user_rotation 0
 sleep 4
 
@@ -103,5 +118,5 @@ adb shell input keyevent KEYCODE_HOME
 sleep 3
 adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 6
-shot 4-returned
+shot 5-returned
 check "left and came back"
