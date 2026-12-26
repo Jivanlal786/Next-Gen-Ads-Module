@@ -85,6 +85,13 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./gradlew sonar
 
+      - name: Show the SonarQube findings
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && steps.sonar.outputs.enabled == 'true' }}
+        shell: bash
+        env:
+          WHERE: ${{ github.event_name == 'pull_request' && format('pullRequest={0}', github.event.number) || format('branch={0}', github.ref_name) }}
+        run: python3 .github/scripts/sonar_findings.py "$WHERE" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Build the sample APK
         id: debug-apk
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
