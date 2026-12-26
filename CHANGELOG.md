@@ -18,6 +18,8 @@ New changes go on top. There is no released version yet.
   on two emulators, CodeQL, and SonarQube and Snyk once their tokens are set.
 
 ### Changed
+- The AdMob `APPLICATION_ID` meta-data belongs in the app's manifest now, as in Google's guide. The module no longer adds it.
+- The big classes are split into smaller ones. Nothing changes for the app.
 - An ID passed in a call decides alone. An empty one means no ad.
 - `Ads.init()` starts the ads SDK in the `Application` class when the user allowed ads on the last launch.
 - `showNative()` is now `showNativeOnly()`.

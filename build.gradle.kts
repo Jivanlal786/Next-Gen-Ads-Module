@@ -28,6 +28,12 @@ sonar {
 }
 
 subprojects {
+    // The exact version of every library in the app, also of those that others bring along. After a version change run
+    // ./gradlew :ads:dependencies :sample:dependencies --write-locks
+    val isCodeQlBuild = providers.gradleProperty("codeqlKotlin").isPresent
+    configurations.matching { it.name == "debugRuntimeClasspath" || it.name == "releaseRuntimeClasspath" }.configureEach {
+        if (!isCodeQlBuild) resolutionStrategy.activateDependencyLocking()
+    }
     configure<SonarExtension> {
         properties {
             property("sonar.kotlin.detekt.reportPaths", "build/reports/detekt/detekt.xml")

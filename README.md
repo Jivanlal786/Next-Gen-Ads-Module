@@ -72,11 +72,19 @@ dependencies {
 }
 ```
 
-**3. Add your AdMob app ID** in `strings.xml`. If your manifest already has the AdMob `APPLICATION_ID` meta-data, remove it,
-because the module adds it.
+**3. Add your AdMob app ID** in `strings.xml`:
 
 ```xml
 <string name="ads_app_id" translatable="false">ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX</string>
+```
+
+Then name it in `AndroidManifest.xml`, inside `<application>`. Google's consent SDK reads it there. Without it nobody can be
+asked for consent, so no ads show, and logcat says why.
+
+```xml
+<meta-data
+    android:name="com.google.android.gms.ads.APPLICATION_ID"
+    android:value="@string/ads_app_id" />
 ```
 
 **4. Start the module** in your `Application` class:
@@ -640,7 +648,7 @@ GitHub checks every push and pull request. You can also start a run by hand unde
 2. Android lint
 3. Detekt, which checks the Kotlin code
 4. unit tests with coverage
-5. builds the debug APK, and an unsigned release build to prove that R8 works
+5. builds the debug APK, and next to it an unsigned release build to prove that R8 works
 6. SonarQube, once you have [set it up](#sonarqube)
 7. installs the APK on an Android 8.0 emulator and one with the target version, opens the test screen, rotates it, leaves the
    app and comes back. A crash makes the run red.
@@ -648,7 +656,12 @@ GitHub checks every push and pull request. You can also start a run by hand unde
 **Security** (`.github/workflows/security.yml`), also every Monday:
 
 - **CodeQL** looks for security problems. The results are under **Security** > **Code scanning**.
-- **Snyk** looks for libraries with known security problems, once you have [set it up](#snyk-and-coderabbit).
+- **OSV-Scanner**, a free tool from Google, looks for libraries with known security problems. It needs no account. It reads
+  the two `gradle.lockfile` files, which name every library in the app, also the ones that other libraries bring along.
+- **Snyk** does the same with its own database, once you have [set it up](#snyk-and-coderabbit).
+
+**After you change a library version**, update the lock files, or the build stops and says so:
+`./gradlew :ads:dependencies :sample:dependencies --write-locks`
 
 **Get the APK:** open **Actions** > **Android CI**, tap the newest green run, and download `sample-debug-apk` at the bottom.
 You must be signed in to GitHub. Unzip it and install the APK on your phone. The run page also shows its application ID,
@@ -666,26 +679,27 @@ yet, so the CodeQL scan compiles the same code with Kotlin 2.4.21. The app itsel
 
 ## SonarQube
 
-SonarQube Cloud looks for bugs, security problems, copied code and hard-to-read code. It is free for public repos. Until it is
-set up the pipeline skips it and says so. You set it up once:
+SonarQube Cloud looks for bugs, security problems, copied code and hard-to-read code. It is free for public repos.
 
-1. Sign in at [sonarcloud.io](https://sonarcloud.io) with your GitHub account.
-2. Import your GitHub account `Jivanlal786` as an organization and choose a free plan.
-3. Add the project `Next-Gen-Ads-Module`.
-4. In the project, open **Administration** > **Analysis Method** and turn **Automatic Analysis** off. With it on, the step in the
-   pipeline fails.
-5. In your SonarQube account, open **My Account** > **Security** and create a token.
-6. In this GitHub repo, open **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name it
+It is connected to this repo and checks every pull request and the default branch by itself (Automatic Analysis). The result
+is on the pull request as **SonarCloud Code Analysis**. This way it can't see the test coverage, or what Detekt and Android
+lint found.
+
+To add those, let the pipeline run it. Until then its step in the pipeline is skipped and says so.
+
+1. Sign in at [sonarcloud.io](https://sonarcloud.io) with your GitHub account and open the project `Next-Gen-Ads-Module`.
+2. Open **Administration** > **Analysis Method** and turn **Automatic Analysis** off. Both at once don't work.
+3. Open **My account** > **Access Tokens** > **Personal Tokens** and create a token.
+4. In this GitHub repo, open **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name it
    `SONAR_TOKEN` and paste the token there. Never put it in a file.
-7. Compare the keys in SonarQube with `build.gradle.kts`: organization `jivanlal786`, project
-   `Jivanlal786_Next-Gen-Ads-Module`. If yours differ, change them there.
 
-It runs on the default branch and on pull requests, not on pull requests from forks. A failed quality gate makes the run red.
+The organization `jivanlal786` and the project `Jivanlal786_Next-Gen-Ads-Module` are set in `build.gradle.kts`. The step
+doesn't run on pull requests from forks. A failed quality gate makes the run red.
 
 ## Snyk and CodeRabbit
 
 **Snyk:** sign in at [snyk.io](https://snyk.io) with GitHub, open your account settings and copy the API token. Save it in this
-repo as the secret `SNYK_TOKEN`, the same way as in step 6 above. Until then the scan is skipped and the run says so.
+repo as the secret `SNYK_TOKEN`, the same way as in step 4 above. Until then the scan is skipped and the run says so.
 
 **CodeRabbit** reviews pull requests with AI. Install its app from the
 [GitHub Marketplace](https://github.com/marketplace/coderabbitai) for this repo. It needs no file or secret here. Check its

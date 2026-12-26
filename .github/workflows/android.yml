@@ -58,7 +58,7 @@ jobs:
 
       - name: Show all lint findings
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        run: find . -name 'lint-results-debug.txt' -path '*/build/reports/*' -exec cat {} +
+        run: find ads/build sample/build -name 'lint-results-debug.txt' -exec cat {} +
 
       - name: Detekt
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
@@ -101,11 +101,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # The release build is unsigned. It proves that the shrinker (R8) works with the module.
-      - name: Build the release variant without signing
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        run: ./gradlew :sample:assembleRelease
-
       - name: Upload the reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -116,6 +111,26 @@ jobs:
             **/build/test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  release:
+    name: Release build with R8, unsigned
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # It proves that the shrinker works with the module. Nobody can install it, because it has no signature.
+      - name: Build
+        run: ./gradlew :sample:assembleRelease
 
   install:
     name: Install and start on Android API ${{ matrix.api }}
