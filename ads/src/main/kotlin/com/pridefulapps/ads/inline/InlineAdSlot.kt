@@ -3,7 +3,6 @@ package com.pridefulapps.ads.inline
 import android.app.Activity
 import android.graphics.Rect
 import android.widget.FrameLayout
-import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -82,7 +81,7 @@ internal class InlineAdSlot(
         newPlace.container.removeAllViews()
         newPlace.container.isVisible = false
         core.inlineSlots.set(this, true)
-        tellAdWhenSeen()
+        holder.tellAdWhenSeen()
     }
 
     fun detachFrom(container: FrameLayout) {
@@ -90,7 +89,7 @@ internal class InlineAdSlot(
     }
 
     fun onOwnerResumed(owner: LifecycleOwner) {
-        if (place?.owner === owner) tellAdWhenSeen()
+        if (place?.owner === owner) holder.tellAdWhenSeen()
     }
 
     fun onOwnerDestroyed(owner: LifecycleOwner) {
@@ -124,23 +123,12 @@ internal class InlineAdSlot(
             current.container.isVisible = false
         } else {
             onAccess(core.inlineAccess.value)
-            tellAdWhenSeen()
+            holder.tellAdWhenSeen()
         }
     }
 
     fun destroy() {
         holder.close()
         detach()
-    }
-
-    private fun tellAdWhenSeen() {
-        val container = place?.container
-        val waiting = holder.ad?.takeIf { it.isWaitingForUser }
-        // After a rotation the ad has no size yet, so it would count as unseen.
-        if (waiting != null) {
-            container?.doOnLayout {
-                container.post { if (place?.container === container) waiting.onSeenAgain() }
-            }
-        }
     }
 }

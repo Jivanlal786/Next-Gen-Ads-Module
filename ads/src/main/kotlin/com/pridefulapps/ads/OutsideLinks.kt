@@ -3,15 +3,15 @@ package com.pridefulapps.ads
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.result.ActivityResultLauncher
+import androidx.core.net.toUri
 
 /**
  * Opens a web page, e.g. your privacy policy. No app open ad greets the user on the way back.
  * Returns false when the phone has no app for it, so you can tell the user.
  */
 fun Ads.openLink(activity: Activity, url: String): Boolean =
-    openOutside(activity, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    openOutside(activity, Intent(Intent.ACTION_VIEW, url.toUri()))
 
 /** The same for any screen outside your app: share, rate, mail, phone, settings, a UPI app. */
 fun Ads.openOutside(activity: Activity, intent: Intent): Boolean = try {

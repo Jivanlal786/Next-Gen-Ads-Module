@@ -34,6 +34,19 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      # Secrets can't be read in an "if", and pull requests from forks don't get them.
+      - name: Look for the SonarQube token
+        id: sonar
+        if: ${{ github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=SonarQube did not run::There is no SONAR_TOKEN secret for this run. The README says how to add it."
+          fi
+
       - name: Compile
         id: compile
         run: ./gradlew --stacktrace :ads:compileDebugKotlin :sample:compileDebugKotlin
@@ -55,6 +68,17 @@ jobs:
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: ./gradlew testDebugUnitTest :ads:createDebugUnitTestCoverageReport
 
+      - name: Show the test count and coverage
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        shell: bash
+        run: python3 .github/scripts/test_summary.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: SonarQube analysis and quality gate
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && steps.sonar.outputs.enabled == 'true' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./gradlew sonar
+
       - name: Build the sample APK
         id: debug-apk
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
@@ -62,6 +86,7 @@ jobs:
 
       - name: Check the APK
         if: ${{ !cancelled() && steps.debug-apk.outcome == 'success' }}
+        shell: bash
         run: .github/scripts/apk-info.sh sample/build/outputs/apk/debug/sample-debug.apk | tee -a "$GITHUB_STEP_SUMMARY" apk-info.md
 
       - name: Upload the sample APK
@@ -80,25 +105,6 @@ jobs:
       - name: Build the release variant without signing
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: ./gradlew :sample:assembleRelease
-
-      # Secrets can't be read in an "if", and pull requests from forks don't get them.
-      - name: Look for the SonarQube token
-        id: sonar
-        if: ${{ github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch }}
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          if [ -n "$SONAR_TOKEN" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice title=SonarQube did not run::There is no SONAR_TOKEN secret for this run. The README says how to add it."
-          fi
-
-      - name: SonarQube analysis and quality gate
-        if: ${{ steps.sonar.outputs.enabled == 'true' }}
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./gradlew sonar
 
       - name: Upload the reports
         if: ${{ !cancelled() }}

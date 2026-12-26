@@ -2,6 +2,8 @@ package com.pridefulapps.ads.inline
 
 import android.view.ViewGroup
 import androidx.core.view.doOnLayout
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.pridefulapps.ads.AdFormat
@@ -36,7 +38,7 @@ internal class InlineAdHolder(
     private var failedAtMs: Long? = null
 
     fun showOrLoad(place: InlinePlace) {
-        if (place.container.childCount > 0) {
+        if (place.container.isNotEmpty()) {
             place.container.isVisible = true
             return
         }
@@ -56,7 +58,7 @@ internal class InlineAdHolder(
         place.container.doOnLayout {
             // Posted, because Android can miss a view that is added in the middle of a layout pass.
             place.container.post {
-                if (frame.place === place && place.container.childCount == 0) fill(place, tries)
+                if (frame.place === place && place.container.isEmpty()) fill(place, tries)
             }
         }
     }
@@ -129,6 +131,17 @@ internal class InlineAdHolder(
         place.container.removeAllViews()
         place.container.addView(view, shown.layoutParams(heightPx))
         place.open(heightPx)
+    }
+
+    /** A clicked ad may want to know that the user is looking at it again. */
+    fun tellAdWhenSeen() {
+        val container = frame.place?.container
+        val waiting = ad?.takeIf { it.isWaitingForUser }
+        if (container == null || waiting == null) return
+        // After a rotation the ad has no size yet, so it would count as unseen.
+        container.doOnLayout {
+            container.post { if (frame.place?.container === container) waiting.onSeenAgain() }
+        }
     }
 
     fun heightPx(place: InlinePlace): Int = request.heightPx(place.activity, adSize)

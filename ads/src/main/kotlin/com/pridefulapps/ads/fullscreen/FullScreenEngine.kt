@@ -86,9 +86,9 @@ internal class FullScreenEngine<S : Any>(
         val ids = guard.idsToLoad(call.format, call.spot).let { if (canWait) it.take(1) else it }
         val ad = if (blocked == null) memory.takeFirst(call.format, ids) else null
 
-        val reason = blocked ?: if (ad != null || canWait) null else noAdReason(call)
+        val reason = blocked ?: noAdReason(call, hasAd = ad != null, canWait)
         if (reason != null) {
-            if (reason == NotShownReason.NOT_LOADED) preloads.sync()
+            preloads.sync()
             return call.onDone(AdResult.NotShown(reason))
         }
         val request = FullScreenRequest<S>(call)
@@ -180,6 +180,9 @@ internal class FullScreenEngine<S : Any>(
     }
 }
 
-/** Why a call that has no ad and can't wait for one ends. */
-private fun noAdReason(call: FullScreenCall): NotShownReason =
-    if (call.waitForLoad) NotShownReason.OFFLINE else NotShownReason.NOT_LOADED
+/** Why a call ends right away when there is no ad and no way to wait for one, or null. */
+private fun noAdReason(call: FullScreenCall, hasAd: Boolean, canWait: Boolean): NotShownReason? = when {
+    hasAd || canWait -> null
+    call.waitForLoad -> NotShownReason.OFFLINE
+    else -> NotShownReason.NOT_LOADED
+}

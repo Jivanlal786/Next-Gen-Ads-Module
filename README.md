@@ -593,10 +593,11 @@ Only one full-screen ad runs at a time. An action is one call of `InterstitialAd
 
 ## Permissions
 
-The module's own manifest asks for none. The SDKs bring some. Google's pages name `INTERNET`, `ACCESS_ADSERVICES_TOPICS`,
-`ACCESS_ADSERVICES_ATTRIBUTION` and `ACCESS_ADSERVICES_AD_ID`. Expect also `ACCESS_NETWORK_STATE`, `WAKE_LOCK`,
-`FOREGROUND_SERVICE`, `com.google.android.gms.permission.AD_ID` and the install referrer permission. None of them shows
-the user a prompt. See the full list for your build in Android Studio: `AndroidManifest.xml` > **Merged Manifest**.
+The module's manifest names three: `INTERNET`, `ACCESS_NETWORK_STATE` and `WAKE_LOCK`. Google's ads and Firebase SDKs bring
+these along anyway, and also `READ_BASIC_PHONE_STATE`, `FOREGROUND_SERVICE`, `ACCESS_ADSERVICES_AD_ID`,
+`ACCESS_ADSERVICES_ATTRIBUTION`, `com.google.android.gms.permission.AD_ID` and the install referrer permission. None of them
+shows the user a prompt. That is the list from the sample APK. See the one for your app in Android Studio:
+`AndroidManifest.xml` > **Merged Manifest**.
 
 Play Console: declare the advertising ID, and in Data safety list what the ads SDK collects: approximate location (from
 the IP address), app interactions, diagnostics and device IDs. If your app has the coarse location permission, the ads
